@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diário Técnico de Trabalho</title>
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --primary-light: #3b82f6;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --text: #1e293b;
+            --border: #cbd5e1;
+            --danger: #ef4444;
+            --success: #10b981;
+            --warning: #d97706;
+            --warning-bg: #fef3c7;
+        }
+        * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        body { background: var(--bg); color: var(--text); margin: 0; padding: 16px; max-width: 920px; margin-inline: auto; }
+        header { background: var(--primary); color: white; padding: 20px; border-radius: 12px; margin-bottom: 20px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
+        header h1 { margin: 0 0 8px 0; font-size: 1.5rem; }
+        header p { margin: 0; opacity: 0.9; font-size: 0.95rem; }
+
+        .card { background: var(--card); padding: 20px; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        h2 { margin-top: 0; font-size: 1.2rem; color: var(--primary); border-bottom: 2px solid var(--bg); padding-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+
+        /* Contadores */
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+        .stat-box { background: var(--bg); padding: 12px; border-radius: 8px; text-align: center; cursor: pointer; border: 2px solid transparent; transition: 0.2s; }
+        .stat-box:hover, .stat-box.active { border-color: var(--primary-light); background: #eff6ff; }
+        .stat-box.alert-box { background: var(--warning-bg); }
+        .stat-box.alert-box .stat-num { color: var(--warning); }
+        .stat-num { font-size: 1.8rem; font-weight: bold; color: var(--primary); display: block; }
+        .stat-label { font-size: 0.8rem; font-weight: 600; color: #475569; }
+
+        /* Formulário e Voz */
+        .form-row { display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+        select, input[type="date"], input[type="text"], textarea {
+            padding: 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 1rem; width: 100%;
+        }
+        .form-row > * { flex: 1; min-width: 180px; }
+        textarea { min-height: 100px; resize: vertical; }
+
+        .part-banner {
+            background: var(--warning-bg); border: 1px solid #f59e0b; color: #78350f;
+            padding: 12px; border-radius: 8px; margin-bottom: 12px; display: none;
+        }
+        .part-banner.show { display: block; }
+
+        .btn {
+            padding: 12px 18px; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600;
+            cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: 0.2s;
+        }
+        .btn-mic { background: #e2e8f0; color: var(--text); width: 100%; margin-bottom: 10px; }
+        .btn-mic.recording { background: var(--danger); color: white; animation: pulse 1.5s infinite; }
+        .btn-save { background: var(--primary); color: white; width: 100%; }
+        .btn-save:hover { background: #1d4ed8; }
+        .btn-part { background: var(--warning); color: white; }
+        .btn-small { padding: 6px 10px; font-size: 0.85rem; }
+        .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.7; } 100% { opacity: 1; } }
+
+        /* Filtros / Subpastas */
+        .filter-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 14px; }
+        .tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 15px; }
+        .tab {
+            padding: 8px 14px; background: var(--bg); border-radius: 20px; font-size: 0.85rem; font-weight: 600;
+            cursor: pointer; white-space: nowrap; border: 1px solid transparent;
+        }
+        .tab.active { background: var(--primary); color: white; }
+        .tab.parts-tab.active { background: var(--warning); color: white; }
+
+        /* Lista de Registos e Peças */
+        .entry { border: 1px solid var(--border); border-radius: 8px; padding: 14px; margin-bottom: 12px; }
+        .entry.part-item { border-left: 5px solid var(--warning); background: #fffbeb; }
+        .entry.part-done { opacity: 0.65; border-left-color: var(--success); background: #f8fafc; }
+        .entry-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 6px; }
+        .badge { background: #dbeafe; color: var(--primary); padding: 4px 10px; border-radius: 12px; font-size: 0.8rem; font-weight: bold; }
+        .badge-client { background: #e2e8f0; color: #0f172a; padding: 4px 10px; border-radius: 12px; font-size: 0.8rem; font-weight: 600; }
+        .badge-part { background: var(--warning-bg); color: #92400e; border: 1px solid #f59e0b; padding: 4px 10px; border-radius: 12px; font-size: 0.8rem; font-weight: bold; }
+        .badge-done { background: #dcfce7; color: #166534; padding: 4px 10px; border-radius: 12px; font-size: 0.8rem; font-weight: bold; }
+        .entry-date { font-size: 0.85rem; color: #64748b; }
+        .entry-text { margin: 0; white-space: pre-wrap; line-height: 1.5; }
+        .entry-actions { margin-top: 10px; display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+        .backup-bar { display: flex; gap: 10px; justify-content: flex-end; margin-top: 10px; flex-wrap: wrap; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>🛠️ Diário de Serviço Técnico</h1>
+    <p id="dailyPrompt">Olá! O que fizeste hoje? Fala ou escreve abaixo para registar.</p>
+</header>
+
+<!-- Resumo / Contadores -->
+<div class="card">
+    <h2>Resumo Total (Clica para filtrar)</h2>
+    <div class="stats-grid" id="statsGrid"></div>
+</div>
+
+<!-- Novo Registo -->
+<div class="card">
+    <h2 id="formTitle">Registar Trabalho de Hoje</h2>
+    <input type="hidden" id="editId">
+    <input type="hidden" id="editType" value="work">
+
+    <div class="form-row">
+        <div>
+            <label for="dateInput"><small>Data:</small></label>
+            <input type="date" id="dateInput">
+        </div>
+        <div>
+            <label for="clientInput"><small>Cliente / Local:</small></label>
+            <input type="text" id="clientInput" placeholder="Ex.: Oficina Silva, Hotel Mar...">
+        </div>
+        <div>
+            <label for="categoryInput"><small>Subpasta / Categoria:</small></label>
+            <select id="categoryInput">
+                <option value="Montagem de Elevador">Montagem de Elevador</option>
+                <option value="Certificações">Certificações</option>
+                <option value="Montagem de Ar Comprimido">Montagem de Ar Comprimido</option>
+                <option value="Arranjo de Elevador">Arranjo de Elevador</option>
+                <option value="Arranjo de Compressor">Arranjo de Compressor</option>
+                <option value="Arranjo de Queimador">Arranjo de Queimador</option>
+                <option value="Outros">Outros Serviços</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="part-banner" id="partBanner">
+        <strong>🧩 Detetado pedido de peça!</strong> Queres guardar isto também na pasta <strong>Peças a Pedir</strong> com a data e o cliente?
+        <div style="margin-top: 8px;">
+            <button type="button" class="btn btn-small btn-part" onclick="saveAsPart(true)">➕ Guardar na Pasta Peças a Pedir</button>
+        </div>
+    </div>
+
+    <button type="button" class="btn btn-mic" id="micBtn" onclick="toggleSpeech()">
+        🎤 Falar para Transcrever
+    </button>
+    <div id="micStatus" style="font-size: 0.85rem; color: #64748b; margin-bottom: 8px; text-align: center;"></div>
+
+    <textarea id="descInput" oninput="handleTextChange()" placeholder="Descreve o trabalho feito ou a peça que é preciso pedir... (Ex.: 'Preciso de pedir uma bomba de gasóleo para o queimador do cliente Costa')"></textarea>
+
+    <div class="form-row" style="margin-top: 12px;">
+        <button type="button" class="btn btn-save" onclick="saveEntry()">💾 Guardar no Diário</button>
+        <button type="button" class="btn btn-part" onclick="saveAsPart(false)">🧩 Guardar em Peças a Pedir</button>
+        <button type="button" class="btn btn-outline" id="cancelEditBtn" style="display:none;" onclick="resetForm()">Cancelar</button>
+    </div>
+</div>
+
+<!-- Histórico, Subpastas e Pesquisa -->
+<div class="card">
+    <h2>Subpastas, Peças & Pesquisa</h2>
+
+    <div class="filter-box">
+        <div class="form-row" style="margin-bottom: 10px;">
+            <div style="flex: 2;">
+                <label for="searchInput"><small>Pesquisar por cliente, peça, avaria ou palavra:</small></label>
+                <input type="text" id="searchInput" placeholder="🔍 Ex.: cliente Silva, bomba, elevador..." oninput="renderEntries()">
+            </div>
+            <div>
+                <label for="filterFromDate"><small>Data inicial (De):</small></label>
+                <input type="date" id="filterFromDate" onchange="renderEntries()">
+            </div>
+            <div>
+                <label for="filterToDate"><small>Data final (Até):</small></label>
+                <input type="date" id="filterToDate" onchange="renderEntries()">
+            </div>
+        </div>
+        <div style="display: flex; justify-content: flex-end;">
+            <button type="button" class="btn btn-small btn-outline" onclick="clearSearchFilters()">✖ Limpar filtros de pesquisa/data</button>
+        </div>
+    </div>
+
+    <div class="tabs" id="folderTabs"></div>
+    <div id="entriesList"></div>
+
+    <div class="backup-bar">
+        <button class="btn btn-small btn-outline" onclick="exportData()">⬇️ Exportar Cópia (JSON)</button>
+        <label class="btn btn-small btn-outline" style="cursor:pointer;">
+            ⬆️ Importar Cópia <input type="file" accept=".json" onchange="importData(event)" style="display:none;">
+        </label>
+    </div>
+</div>
+
+<script>
+    const CATEGORIES = [
+        "Montagem de Elevador",
+        "Certificações",
+        "Montagem de Ar Comprimido",
+        "Arranjo de Elevador",
+        "Arranjo de Compressor",
+        "Arranjo de Queimador",
+        "Outros"
+    ];
+    const PARTS_FOLDER = "Peças a Pedir";
+
+    let entries = JSON.parse(localStorage.getItem('tech_work_logs')) || [];
+    let parts = JSON.parse(localStorage.getItem('tech_parts_logs')) || [];
+    let currentFolder = 'Todos';
+    let recognition = null;
+    let isRecording = false;
+
+    window.onload = () => {
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('dateInput').value = today;
+        checkTodayPrompt(today);
+        setupSpeech();
+        renderAll();
+    };
+
+    function persistAll() {
+        localStorage.setItem('tech_work_logs', JSON.stringify(entries));
+        localStorage.setItem('tech_parts_logs', JSON.stringify(parts));
+    }
+
+    function checkTodayPrompt(today) {
+        const todayEntries = entries.filter(e => e.date === today);
+        const openParts = parts.filter(p => !p.ordered).length;
+        const promptEl = document.getElementById('dailyPrompt');
+        const partNote = openParts > 0 ? ` • 🧩 <strong>${openParts}</strong> peça(s) por pedir` : '';
+
+        if (todayEntries.length === 0) {
+            promptEl.innerHTML = `🔔 <strong>Ainda não registaste nada hoje!</strong> O que fizeste no trabalho?${partNote}`;
+        } else {
+            promptEl.innerHTML = `✅ Já tens <strong>${todayEntries.length} registo(s)</strong> hoje.${partNote}`;
+        }
+    }
+
+    function setupSpeech() {
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRecognition) {
+            document.getElementById('micBtn').style.display = 'none';
+            document.getElementById('micStatus').innerText = "O teu navegador não suporta transcrição de voz. Usa o Chrome ou Edge.";
+            return;
+        }
+
+        recognition = new SpeechRecognition();
+        recognition.lang = 'pt-PT';
+        recognition.continuous = true;
+        recognition.interimResults = true;
+
+        recognition.onstart = () => {
+            isRecording = true;
+            document.getElementById('micBtn').classList.add('recording');
+            document.getElementById('micBtn').innerText = "⏹️ Parar Gravação (A ouvir...)";
+            document.getElementById('micStatus').innerText = "Fala agora... O texto vai aparecer na caixa abaixo.";
+        };
+
+        recognition.onresult = (event) => {
+            let finalTranscript = '';
+            for (let i = event.resultIndex; i < event.results.length; ++i) {
+                if (event.results[i].isFinal) {
+                    finalTranscript += event.results[i][0].transcript + ' ';
+                }
+            }
+            if (finalTranscript) {
+                const textarea = document.getElementById('descInput');
+                const currentText = textarea.value;
+                textarea.value = currentText + (currentText && !currentText.endsWith(' ') ? ' ' : '') + finalTranscript;
+                handleTextChange();
+            }
+        };
+
+        recognition.onerror = (event) => {
+            document.getElementById('micStatus').innerText = "Erro no microfone: " + event.error;
+            stopSpeech();
+        };
+
+        recognition.onend = () => {
+            if (isRecording) stopSpeech();
+        };
+    }
+
+    function toggleSpeech() {
+        if (!recognition) return;
+        if (isRecording) {
+            recognition.stop();
+            stopSpeech();
+        } else {
+            recognition.start();
+        }
+    }
+
+    function stopSpeech() {
+        isRecording = false;
+        document.getElementById('micBtn').classList.remove('recording');
+        document.getElementById('micBtn').innerText = "🎤 Falar para Transcrever";
+        document.getElementById('micStatus').innerText = "Transcrição pausada. Podes editar ou acrescentar texto manualmente.";
+    }
+
+    function handleTextChange() {
+        const text = document.getElementById('descInput').value;
+        autoDetectCategory(text);
+        checkPartMention(text);
+    }
+
+    function checkPartMention(text) {
+        const t = text.toLowerCase();
+        const mentionsPart =
+            t.includes('pedir uma peça') ||
+            t.includes('pedir peça') ||
+            t.includes('preciso de peça') ||
+            t.includes('preciso de uma peça') ||
+            t.includes('encomendar peça') ||
+            t.includes('encomendar') ||
+            t.includes('falta uma peça') ||
+            t.includes('falta peça');
+
+        document.getElementById('partBanner').classList.toggle('show', mentionsPart);
+    }
+
+    function autoDetectCategory(text) {
+        if (document.getElementById('editId').value) return;
+        const t = text.toLowerCase();
+        const select = document.getElementById('categoryInput');
+
+        if (t.includes('certifica')) select.value = 'Certificações';
+        else if (t.includes('ar comprimido') || t.includes('tubagem')) select.value = 'Montagem de Ar Comprimido';
+        else if (t.includes('queimador')) select.value = 'Arranjo de Queimador';
+        else if (t.includes('compressor') && (t.includes('arranj') || t.includes('repar') || t.includes('avaria'))) select.value = 'Arranjo de Compressor';
+        else if (t.includes('elevador') && (t.includes('monta') || t.includes('instala'))) select.value = 'Montagem de Elevador';
+        else if (t.includes('elevador') && (t.includes('arranj') || t.includes('repar') || t.includes('avaria'))) select.value = 'Arranjo de Elevador';
+    }
+
+    function saveEntry() {
+        const date = document.getElementById('dateInput').value;
+        const client = document.getElementById('clientInput').value.trim() || 'Cliente não indicado';
+        const category = document.getElementById('categoryInput').value;
+        const desc = document.getElementById('descInput').value.trim();
+        const editId = document.getElementById('editId').value;
+        const editType = document.getElementById('editType').value;
+
+        if (!date || !desc) {
+            alert("Por favor, preenche a data e a descrição.");
+            return;
+        }
+
+        if (editId && editType === 'part') {
+            const idx = parts.findIndex(p => p.id == editId);
+            if (idx > -1) parts[idx] = { ...parts[idx], date, client, category, desc };
+        } else if (editId) {
+            const idx = entries.findIndex(e => e.id == editId);
+            if (idx > -1) entries[idx] = { ...entries[idx], date, client, category, desc };
+        } else {
+            entries.unshift({ id: Date.now(), date, client, category, desc });
+        }
+
+        persistAll();
+        resetForm();
+        renderAll();
+    }
+
+    function saveAsPart(keepWorkEntry) {
+        const date = document.getElementById('dateInput').value;
+        const client = document.getElementById('clientInput').value.trim() || 'Cliente não indicado';
+        const category = document.getElementById('categoryInput').value;
+        const desc = document.getElementById('descInput').value.trim();
+        const editId = document.getElementById('editId').value;
+        const editType = document.getElementById('editType').value;
+
+        if (!date || !desc) {
+            alert("Por favor, preenche a data e indica qual é a peça.");
+            return;
+        }
+
+        if (keepWorkEntry && !editId) {
+            entries.unshift({ id: Date.now() + 1, date, client, category, desc });
+        }
+
+        if (editId && editType === 'part') {
+            const idx = parts.findIndex(p => p.id == editId);
+            if (idx > -1) parts[idx] = { ...parts[idx], date, client, category, desc };
+        } else {
+            parts.unshift({
+                id: Date.now(),
+                date,
+                client,
+                category,
+                desc,
+                ordered: false
+            });
+        }
+
+        persistAll();
+        resetForm();
+        currentFolder = PARTS_FOLDER;
+        renderAll();
+    }
+
+    function editItem(id, type) {
+        const item = type === 'part' ? parts.find(p => p.id === id) : entries.find(e => e.id === id);
+        if (!item) return;
+
+        document.getElementById('editId').value = item.id;
+        document.getElementById('editType').value = type;
+        document.getElementById('dateInput').value = item.date;
+        document.getElementById('clientInput').value = item.client === 'Cliente não indicado' ? '' : item.client;
+        document.getElementById('categoryInput').value = item.category;
+        document.getElementById('descInput').value = item.desc;
+        document.getElementById('formTitle').innerText = type === 'part' ? "✏️ Editar Pedido de Peça" : "✏️ Editar / Acrescentar ao Registo";
+        document.getElementById('cancelEditBtn').style.display = "inline-flex";
+        checkPartMention(item.desc);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function togglePartOrdered(id) {
+        const idx = parts.findIndex(p => p.id === id);
+        if (idx > -1) {
+            parts[idx].ordered = !parts[idx].ordered;
+            persistAll();
+            renderAll();
+        }
+    }
+
+    function deleteItem(id, type) {
+        if (!confirm("Tens a certeza que queres apagar este registo?")) return;
+        if (type === 'part') {
+            parts = parts.filter(p => p.id !== id);
+        } else {
+            entries = entries.filter(e => e.id !== id);
+        }
+        persistAll();
+        renderAll();
+    }
+
+    function resetForm() {
+        document.getElementById('editId').value = '';
+        document.getElementById('editType').value = 'work';
+        document.getElementById('dateInput').value = new Date().toISOString().split('T')[0];
+        document.getElementById('clientInput').value = '';
+        document.getElementById('descInput').value = '';
+        document.getElementById('partBanner').classList.remove('show');
+        document.getElementById('formTitle').innerText = "Registar Trabalho de Hoje";
+        document.getElementById('cancelEditBtn').style.display = "none";
+        if (isRecording) toggleSpeech();
+    }
+
+    function clearSearchFilters() {
+        document.getElementById('searchInput').value = '';
+        document.getElementById('filterFromDate').value = '';
+        document.getElementById('filterToDate').value = '';
+        renderEntries();
+    }
+
+    function matchesFilters(item) {
+        const query = document.getElementById('searchInput').value.toLowerCase().trim();
+        const fromDate = document.getElementById('filterFromDate').value;
+        const toDate = document.getElementById('filterToDate').value;
+
+        const formattedDate = item.date.split('-').reverse().join('/');
+        const matchesText = !query ||
+            item.desc.toLowerCase().includes(query) ||
+            (item.client || '').toLowerCase().includes(query) ||
+            item.category.toLowerCase().includes(query) ||
+            item.date.includes(query) ||
+            formattedDate.includes(query);
+
+        const matchesFrom = !fromDate || item.date >= fromDate;
+        const matchesTo = !toDate || item.date <= toDate;
+
+        return matchesText && matchesFrom && matchesTo;
+    }
+
+    function setFolder(folder) {
+        currentFolder = folder;
+        renderAll();
+    }
+
+    function renderAll() {
+        checkTodayPrompt(new Date().toISOString().split('T')[0]);
+        renderStats();
+        renderTabs();
+        renderEntries();
+    }
+
+    function renderStats() {
+        const grid = document.getElementById('statsGrid');
+        grid.innerHTML = '';
+
+        CATEGORIES.forEach(cat => {
+            const count = entries.filter(e => e.category === cat).length;
+            const div = document.createElement('div');
+            div.className = `stat-box ${currentFolder === cat ? 'active' : ''}`;
+            div.onclick = () => setFolder(currentFolder === cat ? 'Todos' : cat);
+            div.innerHTML = `<span class="stat-num">${count}</span><span class="stat-label">${cat}</span>`;
+            grid.appendChild(div);
+        });
+
+        const pendingParts = parts.filter(p => !p.ordered).length;
+        const partBox = document.createElement('div');
+        partBox.className = `stat-box alert-box ${currentFolder === PARTS_FOLDER ? 'active' : ''}`;
+        partBox.onclick = () => setFolder(currentFolder === PARTS_FOLDER ? 'Todos' : PARTS_FOLDER);
+        partBox.innerHTML = `<span class="stat-num">${pendingParts}</span><span class="stat-label">${PARTS_FOLDER}</span>`;
+        grid.appendChild(partBox);
+    }
+
+    function renderTabs() {
+        const tabsContainer = document.getElementById('folderTabs');
+        const allFolders = ['Todos', ...CATEGORIES, PARTS_FOLDER];
+        tabsContainer.innerHTML = allFolders.map(folder => {
+            const isParts = folder === PARTS_FOLDER;
+            const activeClass = currentFolder === folder ? (isParts ? 'active parts-tab' : 'active') : '';
+            const partsClass = isParts ? 'parts-tab' : '';
+            return `
+                <div class="tab ${partsClass} ${activeClass}" onclick="setFolder('${folder}')">
+                    ${isParts ? '🧩' : '📁'} ${folder}
+                </div>
+            `;
+        }).join('');
+    }
+
+    function renderEntries() {
+        const list = document.getElementById('entriesList');
+
+        if (currentFolder === PARTS_FOLDER) {
+            const filteredParts = parts
+                .filter(matchesFilters)
+                .sort((a, b) => Number(a.ordered) - Number(b.ordered) || new Date(b.date) - new Date(a.date));
+
+            if (filteredParts.length === 0) {
+                list.innerHTML = `<p style="text-align:center; color:#64748b; padding: 20px;">Nenhuma peça encontrada com estes filtros.</p>`;
+                return;
+            }
+
+            list.innerHTML = filteredParts.map(p => `
+                <div class="entry part-item ${p.ordered ? 'part-done' : ''}">
+                    <div class="entry-header">
+                        <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+                            <span class="${p.ordered ? 'badge-done' : 'badge-part'}">${p.ordered ? '✅ Encomendada' : '🧩 Por Pedir'}</span>
+                            <span class="badge-client">👤 ${escapeHTML(p.client || 'Cliente não indicado')}</span>
+                            <span class="badge">📁 ${escapeHTML(p.category)}</span>
+                        </div>
+                        <span class="entry-date">📅 ${p.date.split('-').reverse().join('/')}</span>
+                    </div>
+                    <p class="entry-text">${escapeHTML(p.desc)}</p>
+                    <div class="entry-actions">
+                        <button class="btn btn-small btn-outline" onclick="togglePartOrdered(${p.id})">
+                            ${p.ordered ? '↩️ Marcar por Pedir' : '✅ Marcar Encomendada'}
+                        </button>
+                        <button class="btn btn-small btn-outline" onclick="editItem(${p.id}, 'part')">✏️ Editar</button>
+                        <button class="btn btn-small btn-outline" style="color:var(--danger); border-color:var(--danger);" onclick="deleteItem(${p.id}, 'part')">🗑️ Apagar</button>
+                    </div>
+                </div>
+            `).join('');
+            return;
+        }
+
+        const filtered = entries
+            .filter(e => currentFolder === 'Todos' || e.category === currentFolder)
+            .filter(matchesFilters)
+            .sort((a, b) => new Date(b.date) - new Date(a.date));
+
+        if (filtered.length === 0) {
+            list.innerHTML = `<p style="text-align:center; color:#64748b; padding: 20px;">Nenhum registo encontrado com estes filtros.</p>`;
+            return;
+        }
+
+        list.innerHTML = filtered.map(e => `
+            <div class="entry">
+                <div class="entry-header">
+                    <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+                        <span class="badge">📁 ${escapeHTML(e.category)}</span>
+                        <span class="badge-client">👤 ${escapeHTML(e.client || 'Cliente não indicado')}</span>
+                    </div>
+                    <span class="entry-date">📅 ${e.date.split('-').reverse().join('/')}</span>
+                </div>
+                <p class="entry-text">${escapeHTML(e.desc)}</p>
+                <div class="entry-actions">
+                    <button class="btn btn-small btn-outline" onclick="editItem(${e.id}, 'work')">✏️ Editar / Acrescentar</button>
+                    <button class="btn btn-small btn-outline" style="color:var(--danger); border-color:var(--danger);" onclick="deleteItem(${e.id}, 'work')">🗑️ Apagar</button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function escapeHTML(str) {
+        return String(str).replace(/[&<>'"]/g, tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag]));
+    }
+
+    function exportData() {
+        const payload = { entries, parts };
+        const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(payload, null, 2));
+        const a = document.createElement('a');
+        a.href = dataStr;
+        a.download = `backup_trabalho_${new Date().toISOString().split('T')[0]}.json`;
+        a.click();
+    }
+
+    function importData(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            try {
+                const imported = JSON.parse(e.target.result);
+                if (Array.isArray(imported)) {
+                    entries = imported;
+                } else if (imported && Array.isArray(imported.entries)) {
+                    entries = imported.entries;
+                    parts = Array.isArray(imported.parts) ? imported.parts : [];
+                } else {
+                    throw new Error("Formato inválido");
+                }
+                persistAll();
+                renderAll();
+                alert("Dados importados com sucesso!");
+            } catch (err) {
+                alert("Ficheiro inválido.");
+            }
+        };
+        reader.readAsText(file);
+    }
+</script>
+
+</body>
+</html>
