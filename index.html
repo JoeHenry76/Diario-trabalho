@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Diário Técnico de Trabalho</title>
+  <title>Diario Tecnico de Trabalho</title>
   <style>
     :root {
       --primary: #1e3a8a;
@@ -321,38 +321,38 @@
 <body>
 
 <header>
-  <h1>🔧 Diário Técnico de Trabalho</h1>
-  <div id="syncStatus" class="sync-badge" onclick="loadFromFirebase()">⏳ A ligar à nuvem...</div>
+  <h1>Diario Tecnico de Trabalho</h1>
+  <div id="syncStatus" class="sync-badge" onclick="loadFromFirebase()">A ligar a nuvem...</div>
 </header>
 
 <div class="container">
 
   <div class="tabs">
-    <button type="button" class="tab-btn active" id="tabWorkBtn" onclick="switchTab('work')">📋 Trabalhos (<span id="countWorkTab">0</span>)</button>
-    <button type="button" class="tab-btn" id="tabPartsBtn" onclick="switchTab('parts')">📦 Peças a Pedir (<span id="countPartsTab">0</span>)</button>
+    <button type="button" class="tab-btn active" id="tabWorkBtn" onclick="switchTab('work')">Trabalhos (<span id="countWorkTab">0</span>)</button>
+    <button type="button" class="tab-btn" id="tabPartsBtn" onclick="switchTab('parts')">Pecas a Pedir (<span id="countPartsTab">0</span>)</button>
   </div>
 
-  <!-- SECÇÃO 1: TRABALHOS -->
+  <!-- SECCAO 1: TRABALHOS -->
   <div id="workSection">
     <div class="card" id="workFormCard">
       <h2>
-        <span id="formTitle">➕ Novo Registo de Trabalho</span>
+        <span id="formTitle">Novo Registo de Trabalho</span>
         <button type="button" id="cancelEditBtn" class="btn btn-outline btn-sm hidden" onclick="resetWorkForm()">Cancelar</button>
       </h2>
 
       <input type="hidden" id="editWorkId">
 
-      <button type="button" id="voiceBtn" class="btn btn-voice" onclick="toggleVoice()">🎤 Falar para Transcrever</button>
+      <button type="button" id="voiceBtn" class="btn btn-voice" onclick="toggleVoice()">Falar para Transcrever</button>
       <div id="voiceStatus" class="voice-status"></div>
 
-      <label for="workDesc">Descrição do Trabalho / Avaria / Material</label>
-      <textarea id="workDesc" placeholder="Ex: Reparação de queimador a gasóleo no cliente Silva. Preciso pedir bomba Suntec..." oninput="checkPartHint()"></textarea>
+      <label for="workDesc">Descricao do Trabalho / Avaria / Material</label>
+      <textarea id="workDesc" placeholder="Ex: Reparacao de queimador a gasoleo no cliente Silva. Preciso pedir bomba Suntec..." oninput="checkPartHint()"></textarea>
 
       <div id="partHintBox" class="part-alert hidden">
-        💡 <strong>Detetado pedido de peça!</strong> Queres adicionar também à lista de <em>Peças a Pedir</em> ao guardar?
+        <strong>Detetado pedido de peca!</strong> Queres adicionar tambem a lista de <em>Pecas a Pedir</em> ao guardar?
         <div style="margin-top:6px;">
           <label style="display:inline-flex; align-items:center; gap:6px; font-weight:normal; margin:0;">
-            <input type="checkbox" id="autoAddPart" style="width:auto; margin:0;" checked> Sim, criar registo em "Peças a Pedir"
+            <input type="checkbox" id="autoAddPart" style="width:auto; margin:0;" checked> Sim, criar registo em "Pecas a Pedir"
           </label>
         </div>
       </div>
@@ -381,22 +381,22 @@
 
       <div>
         <label for="workSubfolder">Subpasta (opcional)</label>
-        <input type="text" id="workSubfolder" placeholder="Ex: Manutenção, Garantia, Bomba...">
+        <input type="text" id="workSubfolder" placeholder="Ex: Manutencao, Garantia, Bomba...">
       </div>
 
-      <button type="button" class="btn btn-primary" onclick="saveWork()">💾 Guardar Registo</button>
+      <button type="button" class="btn btn-primary" onclick="saveWork()">Guardar Registo</button>
     </div>
 
     <div class="card">
       <h2>
-        <span>📁 Pastas de Trabalho</span>
-        <button type="button" class="btn btn-outline btn-sm" onclick="toggleNewFolderBox('work')">➕ Nova Pasta</button>
+        <span>Pastas de Trabalho</span>
+        <button type="button" class="btn btn-outline btn-sm" onclick="toggleNewFolderBox('work')">+ Nova Pasta</button>
       </h2>
 
       <div id="newWorkFolderBox" class="folder-manage-box hidden">
         <label for="newWorkFolderInput">Nome da nova pasta de trabalho</label>
         <div class="folder-manage-row">
-          <input type="text" id="newWorkFolderInput" placeholder="Ex: Caldeiras a Lenha, Portões...">
+          <input type="text" id="newWorkFolderInput" placeholder="Ex: Caldeiras a Lenha, Portoes...">
           <button type="button" class="btn btn-primary" onclick="addWorkFolder()">Criar</button>
         </div>
       </div>
@@ -405,7 +405,7 @@
     </div>
 
     <div class="card">
-      <h2>🔍 Pesquisar e Filtrar</h2>
+      <h2>Pesquisar e Filtrar</h2>
       <div class="row">
         <div>
           <label for="filterText">Cliente, Subpasta ou Palavra</label>
@@ -422,7 +422,7 @@
           <input type="date" id="filterDateFrom" onchange="renderWorkList()">
         </div>
         <div>
-          <label for="filterDateTo">Até Data</label>
+          <label for="filterDateTo">Ate Data</label>
           <input type="date" id="filterDateTo" onchange="renderWorkList()">
         </div>
       </div>
@@ -430,7 +430,7 @@
     </div>
 
     <div class="card" id="workListCard">
-      <h2><span id="workListTitle">📋 Registos Guardados</span></h2>
+      <h2><span id="workListTitle">Registos Guardados</span></h2>
       <div id="activeWorkFilterBanner" class="active-filter-banner hidden">
         <span id="activeWorkFilterText"></span>
         <button type="button" class="btn btn-outline btn-sm" onclick="clearWorkFilters()">Ver Todos</button>
@@ -439,23 +439,23 @@
     </div>
   </div>
 
-  <!-- SECÇÃO 2: PEÇAS A PEDIR -->
+  <!-- SECCAO 2: PECAS A PEDIR -->
   <div id="partsSection" class="hidden">
     <div class="card" id="partFormCard">
       <h2>
-        <span id="partFormTitle">📦 Nova Peça a Pedir</span>
+        <span id="partFormTitle">Nova Peca a Pedir</span>
         <button type="button" id="cancelEditPartBtn" class="btn btn-outline btn-sm hidden" onclick="resetPartForm()">Cancelar</button>
       </h2>
 
       <input type="hidden" id="editPartId">
 
-      <label for="partDesc">Peça / Referência</label>
-      <input type="text" id="partDesc" placeholder="Ex: Válvula solenoide, correia, sensor...">
+      <label for="partDesc">Peca / Referencia</label>
+      <input type="text" id="partDesc" placeholder="Ex: Valvula solenoide, correia, sensor...">
 
       <div class="row">
         <div>
           <label for="partClient">Cliente / Equipamento</label>
-          <input type="text" id="partClient" placeholder="Para que cliente/máquina">
+          <input type="text" id="partClient" placeholder="Para que cliente/maquina">
         </div>
         <div>
           <label for="partDate">Data</label>
@@ -474,17 +474,17 @@
         </div>
       </div>
 
-      <button type="button" class="btn btn-warning" id="savePartBtn" onclick="savePart()">➕ Guardar Peça na Lista</button>
+      <button type="button" class="btn btn-warning" id="savePartBtn" onclick="savePart()">+ Guardar Peca na Lista</button>
     </div>
 
     <div class="card">
       <h2>
-        <span>📁 Pastas de Peças</span>
-        <button type="button" class="btn btn-outline btn-sm" onclick="toggleNewFolderBox('part')">➕ Nova Pasta</button>
+        <span>Pastas de Pecas</span>
+        <button type="button" class="btn btn-outline btn-sm" onclick="toggleNewFolderBox('part')">+ Nova Pasta</button>
       </h2>
 
       <div id="newPartFolderBox" class="folder-manage-box hidden">
-        <label for="newPartFolderInput">Nome da nova pasta de peças</label>
+        <label for="newPartFolderInput">Nome da nova pasta de pecas</label>
         <div class="folder-manage-row">
           <input type="text" id="newPartFolderInput" placeholder="Ex: Fornecedor Suntec, Urgentes...">
           <button type="button" class="btn btn-warning" onclick="addPartFolder()">Criar</button>
@@ -496,7 +496,7 @@
 
     <div class="card" id="partsListCard">
       <h2>
-        <span id="partsListTitle">🛒 Lista de Peças Pendentes / Encomendadas</span>
+        <span id="partsListTitle">Lista de Pecas Pendentes / Encomendadas</span>
         <button type="button" class="btn btn-outline btn-sm hidden" id="clearPartFilterBtn" onclick="clearPartFilter()">Ver Todas</button>
       </h2>
       <div id="activePartFilterBanner" class="active-filter-banner part-banner hidden">
@@ -507,12 +507,12 @@
     </div>
   </div>
 
-  <!-- Cópia de Segurança -->
+  <!-- Copia de Seguranca -->
   <div class="card">
-    <h2>☁️ Cópia de Segurança (JSON)</h2>
+    <h2>Copia de Seguranca (JSON)</h2>
     <div class="backup-row">
-      <button type="button" class="btn btn-outline" onclick="exportData()">⬇️ Exportar Cópia</button>
-      <button type="button" class="btn btn-outline" onclick="document.getElementById('importFile').click()">⬆️ Importar Cópia</button>
+      <button type="button" class="btn btn-outline" onclick="exportData()">Exportar Copia</button>
+      <button type="button" class="btn btn-outline" onclick="document.getElementById('importFile').click()">Importar Copia</button>
       <input type="file" id="importFile" accept="*/*" class="hidden" onchange="importData(event)">
     </div>
   </div>
@@ -523,8 +523,8 @@
 <div id="detailModal" class="modal-backdrop hidden" onclick="closeDetailModal(event)">
   <div class="modal-card" onclick="event.stopPropagation()">
     <h2 style="margin-bottom:14px;">
-      <span>🔎 Detalhe do Registo</span>
-      <button type="button" class="btn btn-outline btn-sm" onclick="hideDetailModal()">✕ Fechar</button>
+      <span>Detalhe do Registo</span>
+      <button type="button" class="btn btn-outline btn-sm" onclick="hideDetailModal()">Fechar</button>
     </h2>
     <div id="detailContent"></div>
   </div>
@@ -536,12 +536,12 @@
   const DEFAULT_WORK_CATEGORIES = [
     "Montagem de Elevador",
     "Arranjo de Elevador",
-    "Certificações",
+    "Certificacoes",
     "Montagem de Ar Comprimido",
     "Arranjo de Compressor",
     "Arranjo de Queimador",
     "Cabine de Pintura",
-    "Arranjo de Máquinas",
+    "Arranjo de Maquinas",
     "Outros"
   ];
 
@@ -709,7 +709,7 @@
       return;
     }
     if (appData.workFolders.some(function (f) { return f.toLowerCase() === name.toLowerCase(); })) {
-      alert("Essa pasta já existe.");
+      alert("Essa pasta ja existe.");
       return;
     }
     appData.workFolders.push(name);
@@ -721,7 +721,7 @@
   function deleteWorkFolder(event, cat) {
     event.stopPropagation();
     if (cat === "Outros") {
-      alert("A pasta 'Outros' não pode ser apagada.");
+      alert("A pasta 'Outros' nao pode ser apagada.");
       return;
     }
     const count = appData.works.filter(function (w) { return w.category === cat; }).length;
@@ -752,7 +752,7 @@
       return;
     }
     if (appData.partFolders.some(function (f) { return f.toLowerCase() === name.toLowerCase(); })) {
-      alert("Essa pasta já existe.");
+      alert("Essa pasta ja existe.");
       return;
     }
     appData.partFolders.push(name);
@@ -764,12 +764,12 @@
   function deletePartFolder(event, cat) {
     event.stopPropagation();
     if (cat === "Geral") {
-      alert("A pasta 'Geral' não pode ser apagada.");
+      alert("A pasta 'Geral' nao pode ser apagada.");
       return;
     }
     const count = appData.parts.filter(function (p) { return p.category === cat; }).length;
     const msg = count > 0
-      ? 'Apagar a pasta "' + cat + '"? As ' + count + ' peça(s) dessa pasta passam para "Geral".'
+      ? 'Apagar a pasta "' + cat + '"? As ' + count + ' peca(s) dessa pasta passam para "Geral".'
       : 'Apagar a pasta "' + cat + '"?';
     if (!confirm(msg)) return;
 
@@ -793,7 +793,7 @@
   }
 
   function loadFromFirebase() {
-    setSyncBadge("", "⏳ A ligar à nuvem...");
+    setSyncBadge("", "A ligar a nuvem...");
     return fetch(FIREBASE_DB_URL + "?t=" + Date.now())
       .then(function (res) {
         if (!res.ok) throw new Error("HTTP " + res.status);
@@ -804,19 +804,19 @@
           appData = normalizeImportedData(data);
           localStorage.setItem("diario_trabalho_cache", JSON.stringify(appData));
         }
-        setSyncBadge("ok", "☁️ Sincronizado (Android & PC)");
+        setSyncBadge("ok", "Sincronizado (Android & PC)");
         refreshUI();
       })
       .catch(function (err) {
         console.error(err);
-        setSyncBadge("err", "⚠️ Sem ligação à nuvem (toca p/ tentar)");
+        setSyncBadge("err", "Sem ligacao a nuvem (toca p/ tentar)");
       });
   }
 
   function saveToFirebase() {
     localStorage.setItem("diario_trabalho_cache", JSON.stringify(appData));
     refreshUI();
-    setSyncBadge("", "⏳ A guardar na nuvem...");
+    setSyncBadge("", "A guardar na nuvem...");
 
     return fetch(FIREBASE_DB_URL, {
       method: "PUT",
@@ -825,11 +825,11 @@
     })
       .then(function (res) {
         if (!res.ok) throw new Error("Erro ao gravar");
-        setSyncBadge("ok", "☁️ Sincronizado (Android & PC)");
+        setSyncBadge("ok", "Sincronizado (Android & PC)");
       })
       .catch(function (err) {
         console.error(err);
-        setSyncBadge("err", "⚠️ Guardado local (erro na nuvem)");
+        setSyncBadge("err", "Guardado local (erro na nuvem)");
       });
   }
 
@@ -862,7 +862,7 @@
   function setupVoice() {
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRecognition) {
-      document.getElementById("voiceStatus").textContent = "Reconhecimento de voz direto não suportado neste navegador. Usa o microfone do teclado.";
+      document.getElementById("voiceStatus").textContent = "Reconhecimento de voz direto nao suportado neste navegador. Usa o microfone do teclado.";
       return;
     }
 
@@ -875,8 +875,8 @@
       isRecording = true;
       const btn = document.getElementById("voiceBtn");
       btn.classList.add("recording");
-      btn.textContent = "⏹️ Parar Gravação";
-      document.getElementById("voiceStatus").textContent = "🔴 A ouvir... Fala agora.";
+      btn.textContent = "Parar Gravacao";
+      document.getElementById("voiceStatus").textContent = "A ouvir... Fala agora.";
     };
 
     recognition.onresult = function (event) {
@@ -904,7 +904,7 @@
 
   function toggleVoice() {
     if (!recognition) {
-      alert("Este navegador não suporta transcrição direta. Usa o microfone do teclado.");
+      alert("Este navegador nao suporta transcricao direta. Usa o microfone do teclado.");
       return;
     }
     if (isRecording) {
@@ -922,7 +922,7 @@
     isRecording = false;
     const btn = document.getElementById("voiceBtn");
     btn.classList.remove("recording");
-    btn.textContent = "🎤 Falar para Transcrever";
+    btn.textContent = "Falar para Transcrever";
     document.getElementById("voiceStatus").textContent = "";
   }
 
@@ -940,20 +940,20 @@
     const sel = document.getElementById("workCategory");
     let match = null;
     if (t.indexOf("cabine de pintura") !== -1 || t.indexOf("cabine") !== -1 || t.indexOf("pintura") !== -1) match = matchExistingFolder(["cabine", "pintura"]);
-    else if (t.indexOf("máquina") !== -1 || t.indexOf("maquina") !== -1) match = matchExistingFolder(["máquina", "maquina"]);
+    else if (t.indexOf("maquina") !== -1) match = matchExistingFolder(["maquina"]);
     else if (t.indexOf("montar elevador") !== -1 || t.indexOf("montagem de elevador") !== -1) match = matchExistingFolder(["montagem de elevador", "elevador"]);
     else if (t.indexOf("elevador") !== -1) match = matchExistingFolder(["elevador"]);
     else if (t.indexOf("certifica") !== -1) match = matchExistingFolder(["certifica"]);
     else if (t.indexOf("ar comprimido") !== -1 || t.indexOf("tubagem") !== -1) match = matchExistingFolder(["ar comprimido", "tubagem"]);
     else if (t.indexOf("compressor") !== -1) match = matchExistingFolder(["compressor"]);
-    else if (t.indexOf("queimador") !== -1 || t.indexOf("caldeira") !== -1 || t.indexOf("gasóleo") !== -1) match = matchExistingFolder(["queimador", "caldeira"]);
+    else if (t.indexOf("queimador") !== -1 || t.indexOf("caldeira") !== -1 || t.indexOf("gasoleo") !== -1 || t.indexOf("gasóleo") !== -1) match = matchExistingFolder(["queimador", "caldeira"]);
     if (match) sel.value = match;
   }
 
   function checkPartHint() {
     const t = document.getElementById("workDesc").value.toLowerCase();
     autoDetectCategory(t);
-    const needsPart = t.indexOf("pedir") !== -1 || t.indexOf("encomendar") !== -1 || t.indexOf("peça") !== -1 || t.indexOf("falta") !== -1 || t.indexOf("substituir") !== -1;
+    const needsPart = t.indexOf("pedir") !== -1 || t.indexOf("encomendar") !== -1 || t.indexOf("peca") !== -1 || t.indexOf("peça") !== -1 || t.indexOf("falta") !== -1 || t.indexOf("substituir") !== -1;
     const hintBox = document.getElementById("partHintBox");
     if (needsPart && !document.getElementById("editWorkId").value) {
       hintBox.classList.remove("hidden");
@@ -972,7 +972,7 @@
     const subfolder = document.getElementById("workSubfolder").value.trim();
 
     if (!desc) {
-      alert("Escreve ou dita uma descrição do trabalho.");
+      alert("Escreve ou dita uma descricao do trabalho.");
       return;
     }
 
@@ -1018,7 +1018,7 @@
     document.getElementById("workCategory").value = appData.workFolders.indexOf(item.category) !== -1 ? item.category : "Outros";
     document.getElementById("workSubfolder").value = item.subfolder || "";
 
-    document.getElementById("formTitle").textContent = "✏️ Editar Registo";
+    document.getElementById("formTitle").textContent = "Editar Registo";
     document.getElementById("cancelEditBtn").classList.remove("hidden");
     document.getElementById("partHintBox").classList.add("hidden");
     document.getElementById("workFormCard").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -1038,7 +1038,7 @@
     document.getElementById("workQty").value = 1;
     document.getElementById("workClient").value = "";
     document.getElementById("workSubfolder").value = "";
-    document.getElementById("formTitle").textContent = "➕ Novo Registo de Trabalho";
+    document.getElementById("formTitle").textContent = "Novo Registo de Trabalho";
     document.getElementById("cancelEditBtn").classList.add("hidden");
     document.getElementById("partHintBox").classList.add("hidden");
   }
@@ -1052,7 +1052,7 @@
     event.stopPropagation();
     resetWorkForm();
     document.getElementById("workCategory").value = cat;
-    document.getElementById("formTitle").textContent = "➕ Novo em: " + cat;
+    document.getElementById("formTitle").textContent = "Novo em: " + cat;
     document.getElementById("workFormCard").scrollIntoView({ behavior: "smooth", block: "start" });
     setTimeout(function () { document.getElementById("workDesc").focus(); }, 250);
   }
@@ -1072,21 +1072,21 @@
       const latest = catWorks[0];
       const isExpanded = expandedWorkFolder === cat;
       const subTag = latest && latest.subfolder ? " [" + latest.subfolder + "]" : "";
+      const cleanDesc = latest ? latest.desc.split("\n").join(" ") : "";
 
       const summaryLineHtml = latest
-        ? '<div class="folder-quick-line" onclick="openWorkDetail(event, '' + latest.id + '')"><strong>' + escapeHtml(latest.date || "") + '</strong> · <strong>' + escapeHtml(latest.client) + '</strong>' + escapeHtml(subTag) + ': ' + escapeHtml(latest.desc.replace(/
-/g, " ")) + '</div>'
+        ? '<div class="folder-quick-line" onclick="openWorkDetail(event, \'' + escapeJsSingle(latest.id) + '\')"><strong>' + escapeHtml(latest.date || "") + '</strong> · <strong>' + escapeHtml(latest.client) + '</strong>' + escapeHtml(subTag) + ': ' + escapeHtml(cleanDesc) + '</div>'
         : '<div class="folder-quick-line" style="cursor:default;">Sem registos nesta pasta</div>';
 
       const deleteBtnHtml = cat !== "Outros"
-        ? '<button type="button" class="btn btn-danger" style="flex:0 0 auto; width:auto;" onclick="deleteWorkFolder(event, '' + escapeJsSingle(cat) + '')">🗑️ Apagar pasta</button>'
+        ? '<button type="button" class="btn btn-danger" style="flex:0 0 auto; width:auto;" onclick="deleteWorkFolder(event, \'' + escapeJsSingle(cat) + '\')">Apagar pasta</button>'
         : "";
 
       const actionsBarHtml = isExpanded
-        ? '<div class="folder-actions-bar"><button type="button" class="btn btn-primary" onclick="startNewWorkInFolder(event, '' + escapeJsSingle(cat) + '')">✏️ Novo registo</button><button type="button" class="btn btn-outline" onclick="filterWorksByFolder(event, '' + escapeJsSingle(cat) + '')">📁 Ver (' + catWorks.length + ')</button>' + deleteBtnHtml + '</div>'
+        ? '<div class="folder-actions-bar"><button type="button" class="btn btn-primary" onclick="startNewWorkInFolder(event, \'' + escapeJsSingle(cat) + '\')">Novo registo</button><button type="button" class="btn btn-outline" onclick="filterWorksByFolder(event, \'' + escapeJsSingle(cat) + '\')">Ver (' + catWorks.length + ')</button>' + deleteBtnHtml + '</div>'
         : "";
 
-      return '<div class="folder-card ' + (isExpanded ? "active-folder" : "") + '"><div class="folder-top" onclick="toggleWorkFolderMenu('' + escapeJsSingle(cat) + '')"><div class="folder-title-wrap"><span class="folder-count">' + totalQty + '</span><span class="folder-name">' + escapeHtml(cat) + '</span></div><span style="font-size:0.82rem; color:var(--muted);">' + (isExpanded ? "▲" : "▼") + '</span></div>' + summaryLineHtml + actionsBarHtml + "</div>";
+      return '<div class="folder-card ' + (isExpanded ? "active-folder" : "") + '"><div class="folder-top" onclick="toggleWorkFolderMenu(\'' + escapeJsSingle(cat) + '\')"><div class="folder-title-wrap"><span class="folder-count">' + totalQty + '</span><span class="folder-name">' + escapeHtml(cat) + '</span></div><span style="font-size:0.82rem; color:var(--muted);">' + (isExpanded ? "^" : "v") + '</span></div>' + summaryLineHtml + actionsBarHtml + "</div>";
     }).join("");
   }
 
@@ -1099,7 +1099,7 @@
     const subfolder = document.getElementById("partSubfolder").value.trim();
 
     if (!desc) {
-      alert("Indica qual a peça a pedir.");
+      alert("Indica qual a peca a pedir.");
       return;
     }
 
@@ -1145,8 +1145,8 @@
     document.getElementById("partCategory").value = appData.partFolders.indexOf(item.category) !== -1 ? item.category : "Geral";
     document.getElementById("partSubfolder").value = item.subfolder || "";
 
-    document.getElementById("partFormTitle").textContent = "✏️ Editar Peça";
-    document.getElementById("savePartBtn").textContent = "💾 Guardar Alterações da Peça";
+    document.getElementById("partFormTitle").textContent = "Editar Peca";
+    document.getElementById("savePartBtn").textContent = "Guardar Alteracoes da Peca";
     document.getElementById("cancelEditPartBtn").classList.remove("hidden");
     document.getElementById("partFormCard").scrollIntoView({ behavior: "smooth", block: "start" });
   }
@@ -1158,8 +1158,8 @@
     document.getElementById("partDate").value = getTodayISO();
     document.getElementById("partCategory").value = "Geral";
     document.getElementById("partSubfolder").value = "";
-    document.getElementById("partFormTitle").textContent = "📦 Nova Peça a Pedir";
-    document.getElementById("savePartBtn").textContent = "➕ Guardar Peça na Lista";
+    document.getElementById("partFormTitle").textContent = "Nova Peca a Pedir";
+    document.getElementById("savePartBtn").textContent = "+ Guardar Peca na Lista";
     document.getElementById("cancelEditPartBtn").classList.add("hidden");
   }
 
@@ -1172,7 +1172,7 @@
   }
 
   function deletePart(id) {
-    if (!confirm("Remover esta peça da lista?")) return;
+    if (!confirm("Remover esta peca da lista?")) return;
     hideDetailModal();
     appData.parts = appData.parts.filter(function (p) { return p.id !== id; });
     saveToFirebase();
@@ -1187,7 +1187,7 @@
     event.stopPropagation();
     resetPartForm();
     document.getElementById("partCategory").value = cat;
-    document.getElementById("partFormTitle").textContent = "📦 Nova Peça em: " + cat;
+    document.getElementById("partFormTitle").textContent = "Nova Peca em: " + cat;
     document.getElementById("partFormCard").scrollIntoView({ behavior: "smooth", block: "start" });
     setTimeout(function () { document.getElementById("partDesc").focus(); }, 250);
   }
@@ -1212,21 +1212,21 @@
       const latest = catParts[0];
       const isExpanded = expandedPartFolder === cat;
       const subTag = latest && latest.subfolder ? " [" + latest.subfolder + "]" : "";
+      const cleanDesc = latest ? latest.desc.split("\n").join(" ") : "";
 
       const summaryLineHtml = latest
-        ? '<div class="folder-quick-line" onclick="openPartDetail(event, '' + latest.id + '')"><strong>' + escapeHtml(latest.date || "") + '</strong> · <strong>' + escapeHtml(latest.client) + '</strong>' + escapeHtml(subTag) + ': ' + escapeHtml(latest.desc.replace(/
-/g, " ")) + '</div>'
-        : '<div class="folder-quick-line" style="cursor:default;">Sem peças nesta pasta</div>';
+        ? '<div class="folder-quick-line" onclick="openPartDetail(event, \'' + escapeJsSingle(latest.id) + '\')"><strong>' + escapeHtml(latest.date || "") + '</strong> · <strong>' + escapeHtml(latest.client) + '</strong>' + escapeHtml(subTag) + ': ' + escapeHtml(cleanDesc) + '</div>'
+        : '<div class="folder-quick-line" style="cursor:default;">Sem pecas nesta pasta</div>';
 
       const deleteBtnHtml = cat !== "Geral"
-        ? '<button type="button" class="btn btn-danger" style="flex:0 0 auto; width:auto;" onclick="deletePartFolder(event, '' + escapeJsSingle(cat) + '')">🗑️ Apagar pasta</button>'
+        ? '<button type="button" class="btn btn-danger" style="flex:0 0 auto; width:auto;" onclick="deletePartFolder(event, \'' + escapeJsSingle(cat) + '\')">Apagar pasta</button>'
         : "";
 
       const actionsBarHtml = isExpanded
-        ? '<div class="folder-actions-bar"><button type="button" class="btn btn-warning" onclick="startNewPartInFolder(event, '' + escapeJsSingle(cat) + '')">✏️ Nova peça</button><button type="button" class="btn btn-outline" onclick="filterPartsByFolder(event, '' + escapeJsSingle(cat) + '')">📁 Ver (' + catParts.length + ')</button>' + deleteBtnHtml + '</div>'
+        ? '<div class="folder-actions-bar"><button type="button" class="btn btn-warning" onclick="startNewPartInFolder(event, \'' + escapeJsSingle(cat) + '\')">Nova peca</button><button type="button" class="btn btn-outline" onclick="filterPartsByFolder(event, \'' + escapeJsSingle(cat) + '\')">Ver (' + catParts.length + ')</button>' + deleteBtnHtml + '</div>'
         : "";
 
-      return '<div class="folder-card part-folder ' + (isExpanded ? "active-folder" : "") + '"><div class="folder-top" onclick="togglePartFolderMenu('' + escapeJsSingle(cat) + '')"><div class="folder-title-wrap"><span class="folder-count part-count">' + pendingCount + '</span><span class="folder-name">' + escapeHtml(cat) + '</span></div><span style="font-size:0.82rem; color:var(--muted);">' + (isExpanded ? "▲" : "▼") + '</span></div>' + summaryLineHtml + actionsBarHtml + "</div>";
+      return '<div class="folder-card part-folder ' + (isExpanded ? "active-folder" : "") + '"><div class="folder-top" onclick="togglePartFolderMenu(\'' + escapeJsSingle(cat) + '\')"><div class="folder-title-wrap"><span class="folder-count part-count">' + pendingCount + '</span><span class="folder-name">' + escapeHtml(cat) + '</span></div><span style="font-size:0.82rem; color:var(--muted);">' + (isExpanded ? "^" : "v") + '</span></div>' + summaryLineHtml + actionsBarHtml + "</div>";
     }).join("");
   }
 
@@ -1241,8 +1241,8 @@
       subHtml +
       '<div class="detail-row"><span class="detail-label">Data</span><div>' + escapeHtml(item.date || getTodayISO()) + "</div></div>" +
       '<div class="detail-row"><span class="detail-label">Cliente / Local</span><div>' + escapeHtml(item.client) + "</div></div>" +
-      '<div class="detail-row"><span class="detail-label">Descrição Completa</span><div class="detail-text">' + escapeHtml(item.desc) + "</div></div>" +
-      '<div class="entry-actions" style="margin-top:14px;"><button type="button" class="btn btn-primary btn-sm" onclick="editWork('' + item.id + '')">✏️ Editar</button><button type="button" class="btn btn-danger btn-sm" onclick="deleteWork('' + item.id + '')">🗑️ Apagar</button></div>';
+      '<div class="detail-row"><span class="detail-label">Descricao Completa</span><div class="detail-text">' + escapeHtml(item.desc) + "</div></div>" +
+      '<div class="entry-actions" style="margin-top:14px;"><button type="button" class="btn btn-primary btn-sm" onclick="editWork(\'' + escapeJsSingle(item.id) + '\')">Editar</button><button type="button" class="btn btn-danger btn-sm" onclick="deleteWork(\'' + escapeJsSingle(item.id) + '\')">Apagar</button></div>';
     document.getElementById("detailModal").classList.remove("hidden");
   }
 
@@ -1254,12 +1254,12 @@
     const cat = item.category || "Geral";
     const subHtml = item.subfolder ? '<div class="detail-row"><span class="detail-label">Subpasta</span><div>' + escapeHtml(item.subfolder) + "</div></div>" : "";
     document.getElementById("detailContent").innerHTML =
-      '<div class="detail-row"><span class="detail-label">Estado & Pasta</span><span class="badge ' + (item.done ? "badge-done" : "badge-part") + '">' + (item.done ? "✅ Pedida / Recebida" : "⏳ Por Pedir") + '</span><span class="badge badge-sub">' + escapeHtml(cat) + "</span></div>" +
+      '<div class="detail-row"><span class="detail-label">Estado & Pasta</span><span class="badge ' + (item.done ? "badge-done" : "badge-part") + '">' + (item.done ? "Pedida / Recebida" : "Por Pedir") + '</span><span class="badge badge-sub">' + escapeHtml(cat) + "</span></div>" +
       subHtml +
       '<div class="detail-row"><span class="detail-label">Data</span><div>' + escapeHtml(item.date || getTodayISO()) + "</div></div>" +
       '<div class="detail-row"><span class="detail-label">Cliente / Equipamento</span><div>' + escapeHtml(item.client) + "</div></div>" +
-      '<div class="detail-row"><span class="detail-label">Peça / Referência</span><div class="detail-text">' + escapeHtml(item.desc) + "</div></div>" +
-      '<div class="entry-actions" style="margin-top:14px;"><button type="button" class="btn btn-outline btn-sm" onclick="togglePartDone('' + item.id + ''); setTimeout(function(){ openPartDetail(null, '' + item.id + ''); }, 200);">' + (item.done ? "↩️ Reabrir" : "✅ Marcar Pedida") + '</button><button type="button" class="btn btn-primary btn-sm" onclick="editPart('' + item.id + '')">✏️ Editar</button><button type="button" class="btn btn-danger btn-sm" onclick="deletePart('' + item.id + '')">🗑️ Apagar</button></div>';
+      '<div class="detail-row"><span class="detail-label">Peca / Referencia</span><div class="detail-text">' + escapeHtml(item.desc) + "</div></div>" +
+      '<div class="entry-actions" style="margin-top:14px;"><button type="button" class="btn btn-outline btn-sm" onclick="togglePartDone(\'' + escapeJsSingle(item.id) + '\'); setTimeout(function(){ openPartDetail(null, \'' + escapeJsSingle(item.id) + '\'); }, 200);">' + (item.done ? "Reabrir" : "Marcar Pedida") + '</button><button type="button" class="btn btn-primary btn-sm" onclick="editPart(\'' + escapeJsSingle(item.id) + '\')">Editar</button><button type="button" class="btn btn-danger btn-sm" onclick="deletePart(\'' + escapeJsSingle(item.id) + '\')">Apagar</button></div>';
     document.getElementById("detailModal").classList.remove("hidden");
   }
 
@@ -1291,11 +1291,11 @@
 
     if (cat) {
       banner.classList.remove("hidden");
-      bannerText.textContent = "📁 Pasta: " + cat;
-      listTitle.textContent = "📁 " + cat;
+      bannerText.textContent = "Pasta: " + cat;
+      listTitle.textContent = "Pasta: " + cat;
     } else {
       banner.classList.add("hidden");
-      listTitle.textContent = "📋 Registos Guardados";
+      listTitle.textContent = "Registos Guardados";
     }
 
     const filtered = appData.works.filter(function (w) {
@@ -1317,7 +1317,7 @@
     }
 
     container.innerHTML = filtered.map(function (w) {
-      return '<div class="entry-item" onclick="openWorkDetail(event, '' + w.id + '')"><div class="entry-header"><div><span class="badge">' + escapeHtml(w.category) + " (" + (w.qty || 1) + 'x)</span>' + (w.subfolder ? '<span class="badge badge-sub">📂 ' + escapeHtml(w.subfolder) + "</span>" : "") + '</div><span style="font-size:0.8rem; color:var(--muted);">' + escapeHtml(w.date || "") + '</span></div><div class="entry-meta"><strong>Cliente:</strong> ' + escapeHtml(w.client) + '</div><div class="entry-desc">' + escapeHtml(w.desc) + '</div><div class="entry-actions" onclick="event.stopPropagation()"><button type="button" class="btn btn-outline btn-sm" onclick="openWorkDetail(event, '' + w.id + '')">🔎 Ver pormenor</button><button type="button" class="btn btn-outline btn-sm" onclick="editWork('' + w.id + '')">✏️ Editar</button><button type="button" class="btn btn-danger btn-sm" onclick="deleteWork('' + w.id + '')">🗑️ Apagar</button></div></div>';
+      return '<div class="entry-item" onclick="openWorkDetail(event, \'' + escapeJsSingle(w.id) + '\')"><div class="entry-header"><div><span class="badge">' + escapeHtml(w.category) + " (" + (w.qty || 1) + 'x)</span>' + (w.subfolder ? '<span class="badge badge-sub">' + escapeHtml(w.subfolder) + "</span>" : "") + '</div><span style="font-size:0.8rem; color:var(--muted);">' + escapeHtml(w.date || "") + '</span></div><div class="entry-meta"><strong>Cliente:</strong> ' + escapeHtml(w.client) + '</div><div class="entry-desc">' + escapeHtml(w.desc) + '</div><div class="entry-actions" onclick="event.stopPropagation()"><button type="button" class="btn btn-outline btn-sm" onclick="openWorkDetail(event, \'' + escapeJsSingle(w.id) + '\')">Ver pormenor</button><button type="button" class="btn btn-outline btn-sm" onclick="editWork(\'' + escapeJsSingle(w.id) + '\')">Editar</button><button type="button" class="btn btn-danger btn-sm" onclick="deleteWork(\'' + escapeJsSingle(w.id) + '\')">Apagar</button></div></div>';
     }).join("");
   }
 
@@ -1331,12 +1331,12 @@
     if (activePartFolderFilter) {
       banner.classList.remove("hidden");
       clearBtn.classList.remove("hidden");
-      bannerText.textContent = "📁 Pasta de Peças: " + activePartFolderFilter;
-      listTitle.textContent = "🛒 Peças — " + activePartFolderFilter;
+      bannerText.textContent = "Pasta de Pecas: " + activePartFolderFilter;
+      listTitle.textContent = "Pecas — " + activePartFolderFilter;
     } else {
       banner.classList.add("hidden");
       clearBtn.classList.add("hidden");
-      listTitle.textContent = "🛒 Lista de Peças Pendentes / Encomendadas";
+      listTitle.textContent = "Lista de Pecas Pendentes / Encomendadas";
     }
 
     const filtered = appData.parts.filter(function (p) {
@@ -1346,13 +1346,13 @@
     });
 
     if (filtered.length === 0) {
-      container.innerHTML = '<p style="color:var(--muted); text-align:center;">Nenhuma peça na lista.</p>';
+      container.innerHTML = '<p style="color:var(--muted); text-align:center;">Nenhuma peca na lista.</p>';
       return;
     }
 
     container.innerHTML = filtered.map(function (p) {
       const cat = p.category || "Geral";
-      return '<div class="entry-item part-item ' + (p.done ? "part-done" : "") + '" onclick="openPartDetail(event, '' + p.id + '')"><div class="entry-header"><div><span class="badge ' + (p.done ? "badge-done" : "badge-part") + '">' + (p.done ? "✅ Pedida / Recebida" : "⏳ Por Pedir") + '</span><span class="badge badge-sub">' + escapeHtml(cat) + "</span>" + (p.subfolder ? '<span class="badge badge-sub">📂 ' + escapeHtml(p.subfolder) + "</span>" : "") + '</div><span style="font-size:0.8rem; color:var(--muted);">' + escapeHtml(p.date || "") + '</span></div><div class="entry-meta"><strong>Cliente:</strong> ' + escapeHtml(p.client) + '</div><div class="entry-desc">' + escapeHtml(p.desc) + '</div><div class="entry-actions" onclick="event.stopPropagation()"><button type="button" class="btn btn-outline btn-sm" onclick="openPartDetail(event, '' + p.id + '')">🔎 Ver pormenor</button><button type="button" class="btn btn-outline btn-sm" onclick="togglePartDone('' + p.id + '')">' + (p.done ? "↩️ Reabrir" : "✅ Marcar Pedida") + '</button><button type="button" class="btn btn-outline btn-sm" onclick="editPart('' + p.id + '')">✏️ Editar</button><button type="button" class="btn btn-danger btn-sm" onclick="deletePart('' + p.id + '')">🗑️ Apagar</button></div></div>';
+      return '<div class="entry-item part-item ' + (p.done ? "part-done" : "") + '" onclick="openPartDetail(event, \'' + escapeJsSingle(p.id) + '\')"><div class="entry-header"><div><span class="badge ' + (p.done ? "badge-done" : "badge-part") + '">' + (p.done ? "Pedida / Recebida" : "Por Pedir") + '</span><span class="badge badge-sub">' + escapeHtml(cat) + "</span>" + (p.subfolder ? '<span class="badge badge-sub">' + escapeHtml(p.subfolder) + "</span>" : "") + '</div><span style="font-size:0.8rem; color:var(--muted);">' + escapeHtml(p.date || "") + '</span></div><div class="entry-meta"><strong>Cliente:</strong> ' + escapeHtml(p.client) + '</div><div class="entry-desc">' + escapeHtml(p.desc) + '</div><div class="entry-actions" onclick="event.stopPropagation()"><button type="button" class="btn btn-outline btn-sm" onclick="openPartDetail(event, \'' + escapeJsSingle(p.id) + '\')">Ver pormenor</button><button type="button" class="btn btn-outline btn-sm" onclick="togglePartDone(\'' + escapeJsSingle(p.id) + '\')">' + (p.done ? "Reabrir" : "Marcar Pedida") + '</button><button type="button" class="btn btn-outline btn-sm" onclick="editPart(\'' + escapeJsSingle(p.id) + '\')">Editar</button><button type="button" class="btn btn-danger btn-sm" onclick="deletePart(\'' + escapeJsSingle(p.id) + '\')">Apagar</button></div></div>';
     }).join("");
   }
 
@@ -1375,10 +1375,10 @@
         const imported = JSON.parse(e.target.result);
         appData = normalizeImportedData(imported);
         saveToFirebase().then(function () {
-          alert("Importados " + appData.works.length + " trabalhos e " + appData.parts.length + " peças com sucesso!");
+          alert("Importados " + appData.works.length + " trabalhos e " + appData.parts.length + " pecas com sucesso!");
         });
       } catch (err) {
-        alert("Ficheiro JSON inválido.");
+        alert("Ficheiro JSON invalido.");
       }
       event.target.value = "";
     };
@@ -1387,7 +1387,7 @@
 
   function escapeJsSingle(str) {
     if (!str) return "";
-    return String(str).replace(/\/g, "\\").replace(/'/g, "\'");
+    return String(str).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
   }
 
   function escapeHtml(str) {
@@ -1400,4 +1400,3 @@
 
 </body>
 </html>
-
