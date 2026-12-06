@@ -41,6 +41,7 @@
       font-weight: 600;
       background: rgba(255,255,255,0.15);
       color: #e2e8f0;
+      cursor: pointer;
     }
     .sync-ok { background: #166534; color: #dcfce7; }
     .sync-err { background: #991b1b; color: #fee2e2; }
@@ -135,7 +136,6 @@
       font-size: 0.9rem;
     }
 
-    /* Pastas + Linha Resumo */
     .folders-list {
       display: flex;
       flex-direction: column;
@@ -284,7 +284,6 @@
     }
     .entry-actions { display: flex; gap: 6px; flex-wrap: wrap; }
 
-    /* Modal ao Pormenor */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -335,18 +334,16 @@
 
 <header>
   <h1>🔧 Diário Técnico de Trabalho</h1>
-  <div id="syncStatus" class="sync-badge">⏳ A ligar à nuvem...</div>
+  <div id="syncStatus" class="sync-badge" onclick="loadFromFirebase()" title="Toca para sincronizar agora">⏳ A ligar à nuvem...</div>
 </header>
 
 <div class="container">
 
-  <!-- Navegação Principal -->
   <div class="tabs">
     <button class="tab-btn active" id="tabWorkBtn" onclick="switchTab('work')">📋 Trabalhos (<span id="countWorkTab">0</span>)</button>
     <button class="tab-btn" id="tabPartsBtn" onclick="switchTab('parts')">📦 Peças a Pedir (<span id="countPartsTab">0</span>)</button>
   </div>
 
-  <!-- SECÇÃO 1: TRABALHOS -->
   <div id="workSection">
     <div class="card" id="workFormCard">
       <h2>
@@ -405,13 +402,11 @@
       <button type="button" class="btn btn-primary" onclick="saveWork()">💾 Guardar Registo</button>
     </div>
 
-    <!-- Pastas com Linha Resumo + Opção B -->
     <div class="card">
       <h2>📁 Pastas de Trabalho (Clica para opções ou linha resumo)</h2>
       <div class="folders-list" id="foldersList"></div>
     </div>
 
-    <!-- Filtros -->
     <div class="card">
       <h2>🔍 Pesquisar e Filtrar</h2>
       <div class="row">
@@ -447,7 +442,6 @@
       <button type="button" class="btn btn-outline btn-sm" onclick="clearFilters()">Limpar Filtros</button>
     </div>
 
-    <!-- Lista de Trabalhos -->
     <div class="card" id="workListCard">
       <h2>
         <span id="workListTitle">📋 Registos Guardados</span>
@@ -460,7 +454,6 @@
     </div>
   </div>
 
-  <!-- SECÇÃO 2: PEÇAS A PEDIR -->
   <div id="partsSection" class="hidden">
     <div class="card">
       <h2>📦 Adicionar Peça a Pedir</h2>
@@ -486,7 +479,6 @@
     </div>
   </div>
 
-  <!-- Cópia de Segurança -->
   <div class="card">
     <h2>☁️ Cópia de Segurança (JSON)</h2>
     <div class="backup-row">
@@ -498,7 +490,6 @@
 
 </div>
 
-<!-- Janela ao Pormenor -->
 <div id="detailModal" class="modal-backdrop hidden" onclick="closeDetailModal(event)">
   <div class="modal-card" onclick="event.stopPropagation()">
     <h2 style="margin-bottom:14px;">
@@ -532,10 +523,24 @@
   let recognition = null;
   let isRecording = false;
 
-  window.onload = async () => {
-    const today = new Date().toISOString().split('T')[0];
-    document.getElementById('workDate').value = today;
-    document.getElementById('partDate').value = today;
+  function getTodayISO() {
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = String(now.getMonth() + 1).padStart(2, '0');
+    const day = String(now.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  }
+
+  function ensureDatesSet() {
+    const today = getTodayISO();
+    const wDate = document.getElementById('workDate');
+    const pDate = document.getElementById('partDate');
+    if (wDate && !wDate.value) wDate.value = today;
+    if (pDate && !pDate.value) pDate.value = today;
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    ensureDatesSet();
 
     const localSaved = localStorage.getItem('diario_trabalho_cache');
     if (localSaved) {
@@ -546,12 +551,13 @@
       } catch (e) {}
     }
 
-    await loadFromFirebase();
-    setInterval(loadFromFirebase, 15000);
     setupVoice();
-  };
+    loadFromFirebase();
+    setInterval(loadFromFirebase, 15000);
+  });
 
   function normalizeImportedData(raw) {
+    const today = getTodayISO();
     const worksSource = Array.isArray(raw)
       ? raw
       : (Array.isArray(raw?.works) ? raw.works
@@ -564,7 +570,7 @@
 
     const works = worksSource.map((w, i) => ({
       id: String(w.id ?? ('w_' + Date.now() + '_' + i)),
-      date: w.date || new Date().toISOString().split('T')[0],
+      date: (w.date && String(w.date).trim()) ? String(w.date).trim() : today,
       qty: parseInt(w.qty) || 1,
       client: w.client || 'Sem cliente',
       category: CATEGORIES.includes(w.category) ? w.category : 'Outros',
@@ -573,7 +579,7 @@
 
     const parts = partsSource.map((p, i) => ({
       id: String(p.id ?? ('p_' + Date.now() + '_' + i)),
-      date: p.date || new Date().toISOString().split('T')[0],
+      date: (p.date && String(p.date).trim()) ? String(p.date).trim() : today,
       client: p.client || 'Geral',
       desc: p.desc || '',
       done: Boolean(p.done ?? p.ordered ?? false)
@@ -584,13 +590,19 @@
 
   function setSyncBadge(status, text) {
     const badge = document.getElementById('syncStatus');
+    if (!badge) return;
     badge.className = 'sync-badge ' + (status === 'ok' ? 'sync-ok' : status === 'err' ? 'sync-err' : '');
     badge.textContent = text;
   }
 
   async function loadFromFirebase() {
+    setSyncBadge('', '⏳ A ligar à nuvem...');
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 8000);
+
     try {
-      const res = await fetch(FIREBASE_DB_URL + '?t=' + Date.now());
+      const res = await fetch(FIREBASE_DB_URL + '?t=' + Date.now(), { signal: controller.signal });
+      clearTimeout(timeoutId);
       if (!res.ok) throw new Error('Erro HTTP ' + res.status);
       const data = await res.json();
 
@@ -601,8 +613,9 @@
       setSyncBadge('ok', '☁️ Sincronizado (Android & PC)');
       refreshUI();
     } catch (err) {
+      clearTimeout(timeoutId);
       console.error(err);
-      setSyncBadge('err', '⚠️ Sem ligação à nuvem (modo local)');
+      setSyncBadge('err', '⚠️ Sem ligação à nuvem (toca p/ tentar)');
     }
   }
 
@@ -611,21 +624,28 @@
     refreshUI();
     setSyncBadge('', '⏳ A guardar na nuvem...');
 
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 8000);
+
     try {
       const res = await fetch(FIREBASE_DB_URL, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(appData)
+        body: JSON.stringify(appData),
+        signal: controller.signal
       });
+      clearTimeout(timeoutId);
       if (!res.ok) throw new Error('Erro ao gravar');
       setSyncBadge('ok', '☁️ Sincronizado (Android & PC)');
     } catch (err) {
+      clearTimeout(timeoutId);
       console.error(err);
-      setSyncBadge('err', '⚠️ Erro ao enviar para nuvem');
+      setSyncBadge('err', '⚠️ Guardado local (erro na nuvem)');
     }
   }
 
   function refreshUI() {
+    ensureDatesSet();
     renderFolders();
     renderWorkList();
     renderPartsList();
@@ -646,6 +666,7 @@
       document.getElementById('tabWorkBtn').classList.remove('active');
       document.getElementById('tabPartsBtn').classList.add('active');
     }
+    ensureDatesSet();
   }
 
   function setupVoice() {
@@ -744,6 +765,335 @@
   async function saveWork() {
     const id = document.getElementById('editWorkId').value;
     const desc = document.getElementById('workDesc').value.trim();
-    const date = document.getElementById('workDate').value;
+    const date = document.getElementById('workDate').value || getTodayISO();
     const qty = parseInt(document.getElementById('workQty').value) || 1;
-    const client = document.getElementById('workClient').
+    const client = document.getElementById('workClient').value.trim() || 'Sem cliente';
+    const category = document.getElementById('workCategory').value;
+
+    if (!desc) {
+      alert('Escreve ou dita uma descrição do trabalho.');
+      return;
+    }
+
+    if (id) {
+      const idx = appData.works.findIndex(w => w.id === id);
+      if (idx > -1) {
+        appData.works[idx] = { id, desc, date, qty, client, category };
+      }
+    } else {
+      const newId = 'w_' + Date.now();
+      appData.works.unshift({ id: newId, desc, date, qty, client, category });
+
+      const hintVisible = !document.getElementById('partHintBox').classList.contains('hidden');
+      const autoAdd = document.getElementById('autoAddPart').checked;
+      if (hintVisible && autoAdd) {
+        appData.parts.unshift({
+          id: 'p_' + Date.now(),
+          desc: desc,
+          client: client,
+          date: date,
+          done: false
+        });
+      }
+    }
+
+    resetWorkForm();
+    await saveToFirebase();
+  }
+
+  function editWork(id) {
+    hideDetailModal();
+    const item = appData.works.find(w => w.id === id);
+    if (!item) return;
+
+    document.getElementById('editWorkId').value = item.id;
+    document.getElementById('workDesc').value = item.desc;
+    document.getElementById('workDate').value = item.date || getTodayISO();
+    document.getElementById('workQty').value = item.qty || 1;
+    document.getElementById('workClient').value = item.client;
+    document.getElementById('workCategory').value = CATEGORIES.includes(item.category) ? item.category : 'Outros';
+
+    document.getElementById('formTitle').textContent = '✏️ Editar Registo';
+    document.getElementById('cancelEditBtn').classList.remove('hidden');
+    document.getElementById('partHintBox').classList.add('hidden');
+    document.getElementById('workFormCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  async function deleteWork(id) {
+    if (!confirm('Apagar este registo de trabalho?')) return;
+    hideDetailModal();
+    appData.works = appData.works.filter(w => w.id !== id);
+    await saveToFirebase();
+  }
+
+  function resetWorkForm() {
+    document.getElementById('editWorkId').value = '';
+    document.getElementById('workDesc').value = '';
+    document.getElementById('workDate').value = getTodayISO();
+    document.getElementById('workQty').value = 1;
+    document.getElementById('workClient').value = '';
+    document.getElementById('formTitle').textContent = '➕ Novo Registo de Trabalho';
+    document.getElementById('cancelEditBtn').classList.add('hidden');
+    document.getElementById('partHintBox').classList.add('hidden');
+  }
+
+  function toggleFolderMenu(cat) {
+    expandedFolder = (expandedFolder === cat) ? null : cat;
+    renderFolders();
+  }
+
+  function startNewWorkInFolder(event, cat) {
+    event.stopPropagation();
+    resetWorkForm();
+    document.getElementById('workCategory').value = cat;
+    document.getElementById('formTitle').textContent = '➕ Novo em: ' + cat;
+    document.getElementById('workFormCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setTimeout(() => document.getElementById('workDesc').focus(), 250);
+  }
+
+  function filterWorksByFolder(event, cat) {
+    event.stopPropagation();
+    document.getElementById('filterCategory').value = cat;
+    renderWorkList();
+    document.getElementById('workListCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function openWorkDetail(event, id) {
+    if (event) event.stopPropagation();
+    const item = appData.works.find(w => w.id === id);
+    if (!item) return;
+
+    document.getElementById('detailContent').innerHTML = `
+      <div class="detail-row">
+        <span class="detail-label">Pasta / Categoria</span>
+        <span class="badge">${escapeHtml(item.category)} (${item.qty || 1}x)</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Data</span>
+        <div>${escapeHtml(item.date || getTodayISO())}</div>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Cliente / Local</span>
+        <div>${escapeHtml(item.client)}</div>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Descrição Completa</span>
+        <div class="detail-text">${escapeHtml(item.desc)}</div>
+      </div>
+      <div class="entry-actions" style="margin-top:14px;">
+        <button type="button" class="btn btn-primary btn-sm" onclick="editWork('${item.id}')">✏️ Editar</button>
+        <button type="button" class="btn btn-danger btn-sm" onclick="deleteWork('${item.id}')">🗑️ Apagar</button>
+      </div>
+    `;
+    document.getElementById('detailModal').classList.remove('hidden');
+  }
+
+  function hideDetailModal() {
+    document.getElementById('detailModal').classList.add('hidden');
+  }
+
+  function closeDetailModal(event) {
+    if (event.target.id === 'detailModal') {
+      hideDetailModal();
+    }
+  }
+
+  function renderFolders() {
+    const container = document.getElementById('foldersList');
+
+    container.innerHTML = CATEGORIES.map(cat => {
+      const catWorks = appData.works.filter(w => {
+        const mapped = CATEGORIES.includes(w.category) ? w.category : 'Outros';
+        return mapped === cat;
+      });
+      const totalQty = catWorks.reduce((acc, w) => acc + (parseInt(w.qty) || 1), 0);
+      const latest = catWorks[0];
+      const isExpanded = expandedFolder === cat;
+
+      const summaryLineHtml = latest
+        ? `<div class="folder-quick-line" onclick="openWorkDetail(event, '${latest.id}')" title="Clica para ver ao pormenor">
+             <strong>${escapeHtml(latest.date || '')}</strong> · <strong>${escapeHtml(latest.client)}</strong>: ${escapeHtml(latest.desc.replace(/\n/g, ' '))}
+           </div>`
+        : `<div class="folder-quick-line" style="cursor:default;">Sem registos nesta pasta</div>`;
+
+      const actionsBarHtml = isExpanded
+        ? `<div class="folder-actions-bar">
+             <button type="button" class="btn btn-primary" onclick="startNewWorkInFolder(event, '${cat}')">✏️ Novo registo nesta pasta</button>
+             <button type="button" class="btn btn-outline" onclick="filterWorksByFolder(event, '${cat}')">📁 Ver registos (${catWorks.length})</button>
+           </div>`
+        : '';
+
+      return `
+        <div class="folder-card ${isExpanded ? 'active-folder' : ''}">
+          <div class="folder-top" onclick="toggleFolderMenu('${cat}')">
+            <div class="folder-title-wrap">
+              <span class="folder-count">${totalQty}</span>
+              <span class="folder-name">${escapeHtml(cat)}</span>
+            </div>
+            <span style="font-size:0.82rem; color:var(--muted);">${isExpanded ? '▲' : '▼'}</span>
+          </div>
+          ${summaryLineHtml}
+          ${actionsBarHtml}
+        </div>
+      `;
+    }).join('');
+  }
+
+  async function addPartManual() {
+    const desc = document.getElementById('partDesc').value.trim();
+    const client = document.getElementById('partClient').value.trim() || 'Geral';
+    const date = document.getElementById('partDate').value || getTodayISO();
+
+    if (!desc) {
+      alert('Indica qual a peça a pedir.');
+      return;
+    }
+
+    appData.parts.unshift({
+      id: 'p_' + Date.now(),
+      desc,
+      client,
+      date,
+      done: false
+    });
+
+    document.getElementById('partDesc').value = '';
+    document.getElementById('partClient').value = '';
+    await saveToFirebase();
+  }
+
+  async function togglePartDone(id) {
+    const item = appData.parts.find(p => p.id === id);
+    if (item) {
+      item.done = !item.done;
+      await saveToFirebase();
+    }
+  }
+
+  async function deletePart(id) {
+    if (!confirm('Remover esta peça da lista?')) return;
+    appData.parts = appData.parts.filter(p => p.id !== id);
+    await saveToFirebase();
+  }
+
+  function onCategorySelectChange() {
+    renderWorkList();
+  }
+
+  function clearFilters() {
+    document.getElementById('filterText').value = '';
+    document.getElementById('filterCategory').value = '';
+    document.getElementById('filterDateFrom').value = '';
+    document.getElementById('filterDateTo').value = '';
+    renderWorkList();
+  }
+
+  function renderWorkList() {
+    const q = document.getElementById('filterText').value.toLowerCase();
+    const cat = document.getElementById('filterCategory').value;
+    const dFrom = document.getElementById('filterDateFrom').value;
+    const dTo = document.getElementById('filterDateTo').value;
+
+    const banner = document.getElementById('activeFilterBanner');
+    const bannerText = document.getElementById('activeFilterText');
+    const listTitle = document.getElementById('workListTitle');
+
+    if (cat) {
+      banner.classList.remove('hidden');
+      bannerText.textContent = '📁 Pasta / Categoria: ' + cat;
+      listTitle.textContent = '📁 ' + cat;
+    } else {
+      banner.classList.add('hidden');
+      listTitle.textContent = '📋 Registos Guardados';
+    }
+
+    const filtered = appData.works.filter(w => {
+      if (cat && w.category !== cat) return false;
+      if (dFrom && (w.date || '') < dFrom) return false;
+      if (dTo && (w.date || '') > dTo) return false;
+      if (q && !(w.desc.toLowerCase().includes(q) || w.client.toLowerCase().includes(q))) return false;
+      return true;
+    });
+
+    const container = document.getElementById('workList');
+    if (filtered.length === 0) {
+      container.innerHTML = '<p style="color:var(--muted); text-align:center;">Nenhum registo encontrado.</p>';
+      return;
+    }
+
+    container.innerHTML = filtered.map(w => `
+      <div class="entry-item" onclick="openWorkDetail(event, '${w.id}')">
+        <div class="entry-header">
+          <span class="badge">${w.category} (${w.qty || 1}x)</span>
+          <span style="font-size:0.8rem; color:var(--muted);">${escapeHtml(w.date || '')}</span>
+        </div>
+        <div class="entry-meta"><strong>Cliente:</strong> ${escapeHtml(w.client)}</div>
+        <div class="entry-desc">${escapeHtml(w.desc)}</div>
+        <div class="entry-actions" onclick="event.stopPropagation()">
+          <button class="btn btn-outline btn-sm" onclick="openWorkDetail(event, '${w.id}')">🔎 Ver pormenor</button>
+          <button class="btn btn-outline btn-sm" onclick="editWork('${w.id}')">✏️ Editar</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteWork('${w.id}')">🗑️ Apagar</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function renderPartsList() {
+    const container = document.getElementById('partsList');
+    if (appData.parts.length === 0) {
+      container.innerHTML = '<p style="color:var(--muted); text-align:center;">Nenhuma peça na lista.</p>';
+      return;
+    }
+
+    container.innerHTML = appData.parts.map(p => `
+      <div class="entry-item part-item ${p.done ? 'part-done' : ''}">
+        <div class="entry-header">
+          <span class="badge ${p.done ? 'badge-done' : 'badge-part'}">${p.done ? '✅ Pedida / Recebida' : '⏳ Por Pedir'}</span>
+          <span style="font-size:0.8rem; color:var(--muted);">${escapeHtml(p.date || '')}</span>
+        </div>
+        <div class="entry-meta"><strong>Cliente:</strong> ${escapeHtml(p.client)}</div>
+        <div class="entry-desc">${escapeHtml(p.desc)}</div>
+        <div class="entry-actions">
+          <button class="btn btn-outline btn-sm" onclick="togglePartDone('${p.id}')">${p.done ? '↩️ Reabrir' : '✅ Marcar Pedida'}</button>
+          <button class="btn btn-danger btn-sm" onclick="deletePart('${p.id}')">🗑️ Apagar</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function exportData() {
+    const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'diario_trabalho_backup_' + getTodayISO() + '.json';
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  async function importData(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async (e) => {
+      try {
+        const imported = JSON.parse(e.target.result);
+        appData = normalizeImportedData(imported);
+        await saveToFirebase();
+        alert(`Importados ${appData.works.length} trabalhos e ${appData.parts.length} peças com sucesso!`);
+      } catch (err) {
+        alert('Ficheiro JSON inválido.');
+      }
+      event.target.value = '';
+    };
+    reader.readAsText(file);
+  }
+
+  function escapeHtml(str) {
+    if (!str) return '';
+    return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+  }
+</script>
+
+</body>
+</html>
