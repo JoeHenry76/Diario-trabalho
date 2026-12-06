@@ -1,1 +1,1403 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Diário Técnico de Trabalho</title>
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --primary-light: #3b82f6;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --danger: #dc2626;
+      --success: #16a34a;
+      --warning: #d97706;
+    }
+
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    body { margin: 0; padding: 0; background: var(--bg); color: var(--text); padding-bottom: 40px; }
+
+    header {
+      background: var(--primary);
+      color: white;
+      padding: 16px;
+      text-align: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    }
+    header h1 { margin: 0; font-size: 1.25rem; }
+    .sync-badge {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: rgba(255,255,255,0.15);
+      color: #e2e8f0;
+      cursor: pointer;
+    }
+    .sync-ok { background: #166534; color: #dcfce7; }
+    .sync-err { background: #991b1b; color: #fee2e2; }
+
+    .container { max-width: 720px; margin: 0 auto; padding: 12px; }
+
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      border: 1px solid #e2e8f0;
+    }
+
+    h2 { margin: 0 0 12px 0; font-size: 1.05rem; color: var(--primary); display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+    .tab-btn {
+      flex: 1;
+      padding: 12px 8px;
+      border: none;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      background: #e2e8f0;
+      color: var(--text);
+    }
+    .tab-btn.active { background: var(--primary); color: white; }
+
+    label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 4px; color: var(--text); }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 1rem;
+      margin-bottom: 12px;
+      background: #fff;
+    }
+    textarea { min-height: 90px; resize: vertical; }
+
+    .row { display: flex; gap: 10px; }
+    .row > div { flex: 1; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 11px 14px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+    }
+    .btn-primary { background: var(--primary-light); color: white; }
+    .btn-voice { background: #0f766e; color: white; margin-bottom: 10px; }
+    .btn-voice.recording { background: var(--danger); }
+    .btn-warning { background: var(--warning); color: white; }
+    .btn-outline { background: #f8fafc; border: 1px solid var(--border); color: var(--text); }
+    .btn-sm { padding: 6px 10px; font-size: 0.82rem; width: auto; }
+    .btn-danger { background: #fee2e2; color: var(--danger); }
+
+    .voice-status { font-size: 0.82rem; color: var(--muted); margin: -6px 0 10px 0; min-height: 18px; }
+
+    .part-alert {
+      background: #fef3c7;
+      border: 1px solid #f59e0b;
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      font-size: 0.9rem;
+    }
+
+    .folder-manage-box {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .folder-manage-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .folder-manage-row input {
+      margin-bottom: 0;
+      flex: 1;
+      font-size: 0.95rem;
+      padding: 9px 11px;
+    }
+    .folder-manage-row .btn {
+      width: auto;
+      padding: 9px 14px;
+      font-size: 0.88rem;
+      white-space: nowrap;
+    }
+
+    .folders-list { display: flex; flex-direction: column; gap: 10px; }
+    .folder-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .folder-card.active-folder { background: #eff6ff; border-color: var(--primary-light); }
+    .folder-card.part-folder.active-folder { background: #fffbeb; border-color: var(--warning); }
+
+    .folder-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+    }
+    .folder-title-wrap { display: flex; align-items: center; gap: 10px; }
+    .folder-count {
+      background: var(--primary);
+      color: #fff;
+      font-weight: 800;
+      font-size: 1.05rem;
+      min-width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 8px;
+    }
+    .folder-count.part-count { background: var(--warning); }
+    .folder-name { font-weight: 700; font-size: 0.98rem; color: var(--text); }
+
+    .folder-quick-line {
+      margin-top: 8px;
+      padding: 7px 10px;
+      background: #ffffff;
+      border: 1px dashed #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: pointer;
+    }
+    .folder-quick-line strong { color: var(--text); }
+
+    .folder-actions-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid #dbeafe;
+    }
+    .folder-card.part-folder .folder-actions-bar { border-top-color: #fde68a; }
+    .folder-actions-bar .btn { flex: 1; min-width: 120px; padding: 9px 10px; font-size: 0.84rem; }
+
+    .active-filter-banner {
+      background: #eff6ff;
+      border: 1px solid #93c5fd;
+      color: var(--primary);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .active-filter-banner.part-banner {
+      background: #fffbeb;
+      border-color: #fcd34d;
+      color: #92400e;
+    }
+
+    .entry-item {
+      border: 1px solid #e2e8f0;
+      border-left: 4px solid var(--primary-light);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: #fff;
+      cursor: pointer;
+    }
+    .entry-item.part-item { border-left-color: var(--warning); }
+    .entry-item.part-done { border-left-color: var(--success); opacity: 0.75; }
+
+    .entry-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: #dbeafe;
+      color: var(--primary);
+    }
+    .badge-sub {
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      margin-left: 4px;
+    }
+    .badge-part { background: #fef3c7; color: #92400e; }
+    .badge-done { background: #dcfce7; color: #166534; }
+
+    .entry-meta { font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; }
+    .entry-desc {
+      font-size: 0.95rem;
+      white-space: pre-wrap;
+      margin-bottom: 8px;
+      line-height: 1.4;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .entry-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 200;
+    }
+    .modal-card {
+      background: #fff;
+      border-radius: 14px;
+      max-width: 540px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 18px;
+    }
+    .detail-row { margin-bottom: 10px; font-size: 0.92rem; }
+    .detail-label {
+      font-weight: 700;
+      color: var(--muted);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      display: block;
+      margin-bottom: 2px;
+    }
+    .detail-text {
+      white-space: pre-wrap;
+      line-height: 1.5;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      padding: 10px;
+      border-radius: 8px;
+    }
+
+    .hidden { display: none !important; }
+    .backup-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .backup-row .btn { flex: 1; min-width: 140px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🔧 Diário Técnico de Trabalho</h1>
+  <div id="syncStatus" class="sync-badge" onclick="loadFromFirebase()">⏳ A ligar à nuvem...</div>
+</header>
+
+<div class="container">
+
+  <div class="tabs">
+    <button type="button" class="tab-btn active" id="tabWorkBtn" onclick="switchTab('work')">📋 Trabalhos (<span id="countWorkTab">0</span>)</button>
+    <button type="button" class="tab-btn" id="tabPartsBtn" onclick="switchTab('parts')">📦 Peças a Pedir (<span id="countPartsTab">0</span>)</button>
+  </div>
+
+  <!-- SECÇÃO 1: TRABALHOS -->
+  <div id="workSection">
+    <div class="card" id="workFormCard">
+      <h2>
+        <span id="formTitle">➕ Novo Registo de Trabalho</span>
+        <button type="button" id="cancelEditBtn" class="btn btn-outline btn-sm hidden" onclick="resetWorkForm()">Cancelar</button>
+      </h2>
+
+      <input type="hidden" id="editWorkId">
+
+      <button type="button" id="voiceBtn" class="btn btn-voice" onclick="toggleVoice()">🎤 Falar para Transcrever</button>
+      <div id="voiceStatus" class="voice-status"></div>
+
+      <label for="workDesc">Descrição do Trabalho / Avaria / Material</label>
+      <textarea id="workDesc" placeholder="Ex: Reparação de queimador a gasóleo no cliente Silva. Preciso pedir bomba Suntec..." oninput="checkPartHint()"></textarea>
+
+      <div id="partHintBox" class="part-alert hidden">
+        💡 <strong>Detetado pedido de peça!</strong> Queres adicionar também à lista de <em>Peças a Pedir</em> ao guardar?
+        <div style="margin-top:6px;">
+          <label style="display:inline-flex; align-items:center; gap:6px; font-weight:normal; margin:0;">
+            <input type="checkbox" id="autoAddPart" style="width:auto; margin:0;" checked> Sim, criar registo em "Peças a Pedir"
+          </label>
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label for="workDate">Data</label>
+          <input type="date" id="workDate">
+        </div>
+        <div>
+          <label for="workQty">Qtd. Equipamentos</label>
+          <input type="number" id="workQty" value="1" min="1">
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label for="workClient">Cliente / Local</label>
+          <input type="text" id="workClient" placeholder="Nome do cliente ou oficina">
+        </div>
+        <div>
+          <label for="workCategory">Pasta / Categoria</label>
+          <select id="workCategory"></select>
+        </div>
+      </div>
+
+      <div>
+        <label for="workSubfolder">Subpasta (opcional)</label>
+        <input type="text" id="workSubfolder" placeholder="Ex: Manutenção, Garantia, Bomba...">
+      </div>
+
+      <button type="button" class="btn btn-primary" onclick="saveWork()">💾 Guardar Registo</button>
+    </div>
+
+    <div class="card">
+      <h2>
+        <span>📁 Pastas de Trabalho</span>
+        <button type="button" class="btn btn-outline btn-sm" onclick="toggleNewFolderBox('work')">➕ Nova Pasta</button>
+      </h2>
+
+      <div id="newWorkFolderBox" class="folder-manage-box hidden">
+        <label for="newWorkFolderInput">Nome da nova pasta de trabalho</label>
+        <div class="folder-manage-row">
+          <input type="text" id="newWorkFolderInput" placeholder="Ex: Caldeiras a Lenha, Portões...">
+          <button type="button" class="btn btn-primary" onclick="addWorkFolder()">Criar</button>
+        </div>
+      </div>
+
+      <div class="folders-list" id="workFoldersList"></div>
+    </div>
+
+    <div class="card">
+      <h2>🔍 Pesquisar e Filtrar</h2>
+      <div class="row">
+        <div>
+          <label for="filterText">Cliente, Subpasta ou Palavra</label>
+          <input type="text" id="filterText" placeholder="Pesquisar..." oninput="renderWorkList()">
+        </div>
+        <div>
+          <label for="filterCategory">Pasta</label>
+          <select id="filterCategory" onchange="renderWorkList()"></select>
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label for="filterDateFrom">De Data</label>
+          <input type="date" id="filterDateFrom" onchange="renderWorkList()">
+        </div>
+        <div>
+          <label for="filterDateTo">Até Data</label>
+          <input type="date" id="filterDateTo" onchange="renderWorkList()">
+        </div>
+      </div>
+      <button type="button" class="btn btn-outline btn-sm" onclick="clearWorkFilters()">Limpar Filtros</button>
+    </div>
+
+    <div class="card" id="workListCard">
+      <h2><span id="workListTitle">📋 Registos Guardados</span></h2>
+      <div id="activeWorkFilterBanner" class="active-filter-banner hidden">
+        <span id="activeWorkFilterText"></span>
+        <button type="button" class="btn btn-outline btn-sm" onclick="clearWorkFilters()">Ver Todos</button>
+      </div>
+      <div id="workList"></div>
+    </div>
+  </div>
+
+  <!-- SECÇÃO 2: PEÇAS A PEDIR -->
+  <div id="partsSection" class="hidden">
+    <div class="card" id="partFormCard">
+      <h2>
+        <span id="partFormTitle">📦 Nova Peça a Pedir</span>
+        <button type="button" id="cancelEditPartBtn" class="btn btn-outline btn-sm hidden" onclick="resetPartForm()">Cancelar</button>
+      </h2>
+
+      <input type="hidden" id="editPartId">
+
+      <label for="partDesc">Peça / Referência</label>
+      <input type="text" id="partDesc" placeholder="Ex: Válvula solenoide, correia, sensor...">
+
+      <div class="row">
+        <div>
+          <label for="partClient">Cliente / Equipamento</label>
+          <input type="text" id="partClient" placeholder="Para que cliente/máquina">
+        </div>
+        <div>
+          <label for="partDate">Data</label>
+          <input type="date" id="partDate">
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label for="partCategory">Pasta / Categoria</label>
+          <select id="partCategory"></select>
+        </div>
+        <div>
+          <label for="partSubfolder">Subpasta (opcional)</label>
+          <input type="text" id="partSubfolder" placeholder="Ex: Urgente, Fornecedor X...">
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-warning" id="savePartBtn" onclick="savePart()">➕ Guardar Peça na Lista</button>
+    </div>
+
+    <div class="card">
+      <h2>
+        <span>📁 Pastas de Peças</span>
+        <button type="button" class="btn btn-outline btn-sm" onclick="toggleNewFolderBox('part')">➕ Nova Pasta</button>
+      </h2>
+
+      <div id="newPartFolderBox" class="folder-manage-box hidden">
+        <label for="newPartFolderInput">Nome da nova pasta de peças</label>
+        <div class="folder-manage-row">
+          <input type="text" id="newPartFolderInput" placeholder="Ex: Fornecedor Suntec, Urgentes...">
+          <button type="button" class="btn btn-warning" onclick="addPartFolder()">Criar</button>
+        </div>
+      </div>
+
+      <div class="folders-list" id="partFoldersList"></div>
+    </div>
+
+    <div class="card" id="partsListCard">
+      <h2>
+        <span id="partsListTitle">🛒 Lista de Peças Pendentes / Encomendadas</span>
+        <button type="button" class="btn btn-outline btn-sm hidden" id="clearPartFilterBtn" onclick="clearPartFilter()">Ver Todas</button>
+      </h2>
+      <div id="activePartFilterBanner" class="active-filter-banner part-banner hidden">
+        <span id="activePartFilterText"></span>
+        <button type="button" class="btn btn-outline btn-sm" onclick="clearPartFilter()">Ver Todas</button>
+      </div>
+      <div id="partsList"></div>
+    </div>
+  </div>
+
+  <!-- Cópia de Segurança -->
+  <div class="card">
+    <h2>☁️ Cópia de Segurança (JSON)</h2>
+    <div class="backup-row">
+      <button type="button" class="btn btn-outline" onclick="exportData()">⬇️ Exportar Cópia</button>
+      <button type="button" class="btn btn-outline" onclick="document.getElementById('importFile').click()">⬆️ Importar Cópia</button>
+      <input type="file" id="importFile" accept="*/*" class="hidden" onchange="importData(event)">
+    </div>
+  </div>
+
+</div>
+
+<!-- Modal ao Pormenor -->
+<div id="detailModal" class="modal-backdrop hidden" onclick="closeDetailModal(event)">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <h2 style="margin-bottom:14px;">
+      <span>🔎 Detalhe do Registo</span>
+      <button type="button" class="btn btn-outline btn-sm" onclick="hideDetailModal()">✕ Fechar</button>
+    </h2>
+    <div id="detailContent"></div>
+  </div>
+</div>
+
+<script>
+  const FIREBASE_DB_URL = "https://diario-trabalho-default-rtdb.europe-west1.firebasedatabase.app/dados.json";
+
+  const DEFAULT_WORK_CATEGORIES = [
+    "Montagem de Elevador",
+    "Arranjo de Elevador",
+    "Certificações",
+    "Montagem de Ar Comprimido",
+    "Arranjo de Compressor",
+    "Arranjo de Queimador",
+    "Cabine de Pintura",
+    "Arranjo de Máquinas",
+    "Outros"
+  ];
+
+  const DEFAULT_PART_CATEGORIES = ["Geral"].concat(DEFAULT_WORK_CATEGORIES);
+
+  let appData = {
+    works: [],
+    parts: [],
+    workFolders: DEFAULT_WORK_CATEGORIES.slice(),
+    partFolders: DEFAULT_PART_CATEGORIES.slice()
+  };
+
+  let expandedWorkFolder = null;
+  let expandedPartFolder = null;
+  let activePartFolderFilter = "";
+  let recognition = null;
+  let isRecording = false;
+
+  function getTodayISO() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, "0");
+    const d = String(now.getDate()).padStart(2, "0");
+    return y + "-" + m + "-" + d;
+  }
+
+  function ensureDatesSet() {
+    const today = getTodayISO();
+    const wDate = document.getElementById("workDate");
+    const pDate = document.getElementById("partDate");
+    if (wDate && !wDate.value) wDate.value = today;
+    if (pDate && !pDate.value) pDate.value = today;
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    ensureDatesSet();
+
+    const localSaved = localStorage.getItem("diario_trabalho_cache");
+    if (localSaved) {
+      try {
+        appData = normalizeImportedData(JSON.parse(localSaved));
+        refreshUI();
+      } catch (e) {}
+    }
+
+    setupVoice();
+    loadFromFirebase();
+    setInterval(loadFromFirebase, 15000);
+  });
+
+  function normalizeImportedData(raw) {
+    const today = getTodayISO();
+    const worksSource = Array.isArray(raw)
+      ? raw
+      : (Array.isArray(raw && raw.works) ? raw.works
+        : (Array.isArray(raw && raw.entries) ? raw.entries
+          : (raw && raw.works ? Object.values(raw.works) : (raw && raw.entries ? Object.values(raw.entries) : []))));
+
+    const partsSource = Array.isArray(raw && raw.parts)
+      ? raw.parts
+      : (raw && raw.parts ? Object.values(raw.parts) : []);
+
+    let workFolders = Array.isArray(raw && raw.workFolders)
+      ? raw.workFolders.map(function (c) { return String(c || "").trim(); }).filter(Boolean)
+      : (raw && raw.workFolders ? Object.values(raw.workFolders).map(function (c) { return String(c || "").trim(); }).filter(Boolean) : DEFAULT_WORK_CATEGORIES.slice());
+
+    if (workFolders.indexOf("Outros") === -1) workFolders.push("Outros");
+
+    let partFolders = Array.isArray(raw && raw.partFolders)
+      ? raw.partFolders.map(function (c) { return String(c || "").trim(); }).filter(Boolean)
+      : (raw && raw.partFolders ? Object.values(raw.partFolders).map(function (c) { return String(c || "").trim(); }).filter(Boolean) : ["Geral"].concat(workFolders));
+
+    if (partFolders.indexOf("Geral") === -1) partFolders.unshift("Geral");
+
+    const works = worksSource.map(function (w, i) {
+      const cat = (w && w.category && String(w.category).trim()) ? String(w.category).trim() : "Outros";
+      if (workFolders.indexOf(cat) === -1) workFolders.push(cat);
+      return {
+        id: String((w && w.id) || ("w_" + Date.now() + "_" + i)),
+        date: (w && w.date && String(w.date).trim()) ? String(w.date).trim() : today,
+        qty: parseInt(w && w.qty, 10) || 1,
+        client: (w && w.client) || "Sem cliente",
+        category: cat,
+        subfolder: (w && w.subfolder) ? String(w.subfolder).trim() : "",
+        desc: (w && w.desc) || ""
+      };
+    });
+
+    const parts = partsSource.map(function (p, i) {
+      const cat = (p && p.category && String(p.category).trim()) ? String(p.category).trim() : "Geral";
+      if (partFolders.indexOf(cat) === -1) partFolders.push(cat);
+      return {
+        id: String((p && p.id) || ("p_" + Date.now() + "_" + i)),
+        date: (p && p.date && String(p.date).trim()) ? String(p.date).trim() : today,
+        client: (p && p.client) || "Geral",
+        category: cat,
+        subfolder: (p && p.subfolder) ? String(p.subfolder).trim() : "",
+        desc: (p && p.desc) || "",
+        done: Boolean((p && p.done) || (p && p.ordered) || false)
+      };
+    });
+
+    return {
+      works: works,
+      parts: parts,
+      workFolders: workFolders,
+      partFolders: partFolders
+    };
+  }
+
+  function populateCategorySelects() {
+    const workCatSel = document.getElementById("workCategory");
+    const filterCatSel = document.getElementById("filterCategory");
+    const partCatSel = document.getElementById("partCategory");
+
+    const prevWorkCat = workCatSel.value;
+    const prevFilterCat = filterCatSel.value;
+    const prevPartCat = partCatSel.value;
+
+    workCatSel.innerHTML = appData.workFolders.map(function (cat) {
+      return '<option value="' + escapeHtml(cat) + '">' + escapeHtml(cat) + '</option>';
+    }).join("");
+    if (prevWorkCat && appData.workFolders.indexOf(prevWorkCat) !== -1) {
+      workCatSel.value = prevWorkCat;
+    }
+
+    filterCatSel.innerHTML = '<option value="">Todas</option>' + appData.workFolders.map(function (cat) {
+      return '<option value="' + escapeHtml(cat) + '">' + escapeHtml(cat) + '</option>';
+    }).join("");
+    if (prevFilterCat && appData.workFolders.indexOf(prevFilterCat) !== -1) {
+      filterCatSel.value = prevFilterCat;
+    } else {
+      filterCatSel.value = "";
+    }
+
+    partCatSel.innerHTML = appData.partFolders.map(function (cat) {
+      return '<option value="' + escapeHtml(cat) + '">' + escapeHtml(cat) + '</option>';
+    }).join("");
+    if (prevPartCat && appData.partFolders.indexOf(prevPartCat) !== -1) {
+      partCatSel.value = prevPartCat;
+    }
+  }
+
+  function toggleNewFolderBox(type) {
+    if (type === "work") {
+      const box = document.getElementById("newWorkFolderBox");
+      box.classList.toggle("hidden");
+      if (!box.classList.contains("hidden")) {
+        setTimeout(function () { document.getElementById("newWorkFolderInput").focus(); }, 150);
+      }
+    } else {
+      const box = document.getElementById("newPartFolderBox");
+      box.classList.toggle("hidden");
+      if (!box.classList.contains("hidden")) {
+        setTimeout(function () { document.getElementById("newPartFolderInput").focus(); }, 150);
+      }
+    }
+  }
+
+  function addWorkFolder() {
+    const input = document.getElementById("newWorkFolderInput");
+    const name = input.value.trim();
+    if (!name) {
+      alert("Escreve o nome da pasta.");
+      return;
+    }
+    if (appData.workFolders.some(function (f) { return f.toLowerCase() === name.toLowerCase(); })) {
+      alert("Essa pasta já existe.");
+      return;
+    }
+    appData.workFolders.push(name);
+    input.value = "";
+    document.getElementById("newWorkFolderBox").classList.add("hidden");
+    saveToFirebase();
+  }
+
+  function deleteWorkFolder(event, cat) {
+    event.stopPropagation();
+    if (cat === "Outros") {
+      alert("A pasta 'Outros' não pode ser apagada.");
+      return;
+    }
+    const count = appData.works.filter(function (w) { return w.category === cat; }).length;
+    const msg = count > 0
+      ? 'Apagar a pasta "' + cat + '"? Os ' + count + ' registo(s) dessa pasta passam para "Outros".'
+      : 'Apagar a pasta "' + cat + '"?';
+    if (!confirm(msg)) return;
+
+    appData.works = appData.works.map(function (w) {
+      if (w.category === cat) {
+        return Object.assign({}, w, { category: "Outros" });
+      }
+      return w;
+    });
+    appData.workFolders = appData.workFolders.filter(function (f) { return f !== cat; });
+    if (expandedWorkFolder === cat) expandedWorkFolder = null;
+    if (document.getElementById("filterCategory").value === cat) {
+      document.getElementById("filterCategory").value = "";
+    }
+    saveToFirebase();
+  }
+
+  function addPartFolder() {
+    const input = document.getElementById("newPartFolderInput");
+    const name = input.value.trim();
+    if (!name) {
+      alert("Escreve o nome da pasta.");
+      return;
+    }
+    if (appData.partFolders.some(function (f) { return f.toLowerCase() === name.toLowerCase(); })) {
+      alert("Essa pasta já existe.");
+      return;
+    }
+    appData.partFolders.push(name);
+    input.value = "";
+    document.getElementById("newPartFolderBox").classList.add("hidden");
+    saveToFirebase();
+  }
+
+  function deletePartFolder(event, cat) {
+    event.stopPropagation();
+    if (cat === "Geral") {
+      alert("A pasta 'Geral' não pode ser apagada.");
+      return;
+    }
+    const count = appData.parts.filter(function (p) { return p.category === cat; }).length;
+    const msg = count > 0
+      ? 'Apagar a pasta "' + cat + '"? As ' + count + ' peça(s) dessa pasta passam para "Geral".'
+      : 'Apagar a pasta "' + cat + '"?';
+    if (!confirm(msg)) return;
+
+    appData.parts = appData.parts.map(function (p) {
+      if (p.category === cat) {
+        return Object.assign({}, p, { category: "Geral" });
+      }
+      return p;
+    });
+    appData.partFolders = appData.partFolders.filter(function (f) { return f !== cat; });
+    if (expandedPartFolder === cat) expandedPartFolder = null;
+    if (activePartFolderFilter === cat) activePartFolderFilter = "";
+    saveToFirebase();
+  }
+
+  function setSyncBadge(status, text) {
+    const badge = document.getElementById("syncStatus");
+    if (!badge) return;
+    badge.className = "sync-badge " + (status === "ok" ? "sync-ok" : status === "err" ? "sync-err" : "");
+    badge.textContent = text;
+  }
+
+  function loadFromFirebase() {
+    setSyncBadge("", "⏳ A ligar à nuvem...");
+    return fetch(FIREBASE_DB_URL + "?t=" + Date.now())
+      .then(function (res) {
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return res.json();
+      })
+      .then(function (data) {
+        if (data) {
+          appData = normalizeImportedData(data);
+          localStorage.setItem("diario_trabalho_cache", JSON.stringify(appData));
+        }
+        setSyncBadge("ok", "☁️ Sincronizado (Android & PC)");
+        refreshUI();
+      })
+      .catch(function (err) {
+        console.error(err);
+        setSyncBadge("err", "⚠️ Sem ligação à nuvem (toca p/ tentar)");
+      });
+  }
+
+  function saveToFirebase() {
+    localStorage.setItem("diario_trabalho_cache", JSON.stringify(appData));
+    refreshUI();
+    setSyncBadge("", "⏳ A guardar na nuvem...");
+
+    return fetch(FIREBASE_DB_URL, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(appData)
+    })
+      .then(function (res) {
+        if (!res.ok) throw new Error("Erro ao gravar");
+        setSyncBadge("ok", "☁️ Sincronizado (Android & PC)");
+      })
+      .catch(function (err) {
+        console.error(err);
+        setSyncBadge("err", "⚠️ Guardado local (erro na nuvem)");
+      });
+  }
+
+  function refreshUI() {
+    ensureDatesSet();
+    populateCategorySelects();
+    renderWorkFolders();
+    renderWorkList();
+    renderPartFolders();
+    renderPartsList();
+    document.getElementById("countWorkTab").textContent = appData.works.length;
+    document.getElementById("countPartsTab").textContent = appData.parts.filter(function (p) { return !p.done; }).length;
+  }
+
+  function switchTab(tab) {
+    if (tab === "work") {
+      document.getElementById("workSection").classList.remove("hidden");
+      document.getElementById("partsSection").classList.add("hidden");
+      document.getElementById("tabWorkBtn").classList.add("active");
+      document.getElementById("tabPartsBtn").classList.remove("active");
+    } else {
+      document.getElementById("workSection").classList.add("hidden");
+      document.getElementById("partsSection").classList.remove("hidden");
+      document.getElementById("tabWorkBtn").classList.remove("active");
+      document.getElementById("tabPartsBtn").classList.add("active");
+    }
+    ensureDatesSet();
+  }
+
+  function setupVoice() {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      document.getElementById("voiceStatus").textContent = "Reconhecimento de voz direto não suportado neste navegador. Usa o microfone do teclado.";
+      return;
+    }
+
+    recognition = new SpeechRecognition();
+    recognition.lang = "pt-PT";
+    recognition.continuous = true;
+    recognition.interimResults = false;
+
+    recognition.onstart = function () {
+      isRecording = true;
+      const btn = document.getElementById("voiceBtn");
+      btn.classList.add("recording");
+      btn.textContent = "⏹️ Parar Gravação";
+      document.getElementById("voiceStatus").textContent = "🔴 A ouvir... Fala agora.";
+    };
+
+    recognition.onresult = function (event) {
+      let transcript = "";
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        if (event.results[i].isFinal) {
+          transcript += event.results[i][0].transcript + " ";
+        }
+      }
+      if (transcript) {
+        const box = document.getElementById("workDesc");
+        box.value = (box.value ? box.value.trim() + " " : "") + transcript.trim();
+        autoDetectCategory(box.value);
+        checkPartHint();
+      }
+    };
+
+    recognition.onerror = function (event) {
+      document.getElementById("voiceStatus").textContent = "Aviso microfone: " + event.error;
+      stopVoiceUI();
+    };
+
+    recognition.onend = stopVoiceUI;
+  }
+
+  function toggleVoice() {
+    if (!recognition) {
+      alert("Este navegador não suporta transcrição direta. Usa o microfone do teclado.");
+      return;
+    }
+    if (isRecording) {
+      recognition.stop();
+    } else {
+      try {
+        recognition.start();
+      } catch (e) {
+        recognition.stop();
+      }
+    }
+  }
+
+  function stopVoiceUI() {
+    isRecording = false;
+    const btn = document.getElementById("voiceBtn");
+    btn.classList.remove("recording");
+    btn.textContent = "🎤 Falar para Transcrever";
+    document.getElementById("voiceStatus").textContent = "";
+  }
+
+  function matchExistingFolder(keywords) {
+    for (let i = 0; i < keywords.length; i++) {
+      const kw = keywords[i];
+      const found = appData.workFolders.find(function (f) { return f.toLowerCase().indexOf(kw) !== -1; });
+      if (found) return found;
+    }
+    return null;
+  }
+
+  function autoDetectCategory(text) {
+    const t = text.toLowerCase();
+    const sel = document.getElementById("workCategory");
+    let match = null;
+    if (t.indexOf("cabine de pintura") !== -1 || t.indexOf("cabine") !== -1 || t.indexOf("pintura") !== -1) match = matchExistingFolder(["cabine", "pintura"]);
+    else if (t.indexOf("máquina") !== -1 || t.indexOf("maquina") !== -1) match = matchExistingFolder(["máquina", "maquina"]);
+    else if (t.indexOf("montar elevador") !== -1 || t.indexOf("montagem de elevador") !== -1) match = matchExistingFolder(["montagem de elevador", "elevador"]);
+    else if (t.indexOf("elevador") !== -1) match = matchExistingFolder(["elevador"]);
+    else if (t.indexOf("certifica") !== -1) match = matchExistingFolder(["certifica"]);
+    else if (t.indexOf("ar comprimido") !== -1 || t.indexOf("tubagem") !== -1) match = matchExistingFolder(["ar comprimido", "tubagem"]);
+    else if (t.indexOf("compressor") !== -1) match = matchExistingFolder(["compressor"]);
+    else if (t.indexOf("queimador") !== -1 || t.indexOf("caldeira") !== -1 || t.indexOf("gasóleo") !== -1) match = matchExistingFolder(["queimador", "caldeira"]);
+    if (match) sel.value = match;
+  }
+
+  function checkPartHint() {
+    const t = document.getElementById("workDesc").value.toLowerCase();
+    autoDetectCategory(t);
+    const needsPart = t.indexOf("pedir") !== -1 || t.indexOf("encomendar") !== -1 || t.indexOf("peça") !== -1 || t.indexOf("falta") !== -1 || t.indexOf("substituir") !== -1;
+    const hintBox = document.getElementById("partHintBox");
+    if (needsPart && !document.getElementById("editWorkId").value) {
+      hintBox.classList.remove("hidden");
+    } else {
+      hintBox.classList.add("hidden");
+    }
+  }
+
+  function saveWork() {
+    const id = document.getElementById("editWorkId").value;
+    const desc = document.getElementById("workDesc").value.trim();
+    const date = document.getElementById("workDate").value || getTodayISO();
+    const qty = parseInt(document.getElementById("workQty").value, 10) || 1;
+    const client = document.getElementById("workClient").value.trim() || "Sem cliente";
+    const category = document.getElementById("workCategory").value || "Outros";
+    const subfolder = document.getElementById("workSubfolder").value.trim();
+
+    if (!desc) {
+      alert("Escreve ou dita uma descrição do trabalho.");
+      return;
+    }
+
+    if (id) {
+      const idx = appData.works.findIndex(function (w) { return w.id === id; });
+      if (idx > -1) {
+        appData.works[idx] = { id: id, desc: desc, date: date, qty: qty, client: client, category: category, subfolder: subfolder };
+      }
+    } else {
+      appData.works.unshift({ id: "w_" + Date.now(), desc: desc, date: date, qty: qty, client: client, category: category, subfolder: subfolder });
+
+      const hintVisible = !document.getElementById("partHintBox").classList.contains("hidden");
+      const autoAdd = document.getElementById("autoAddPart").checked;
+      if (hintVisible && autoAdd) {
+        const partCat = appData.partFolders.indexOf(category) !== -1 ? category : "Geral";
+        appData.parts.unshift({
+          id: "p_" + Date.now(),
+          desc: desc,
+          client: client,
+          category: partCat,
+          subfolder: subfolder,
+          date: date,
+          done: false
+        });
+      }
+    }
+
+    resetWorkForm();
+    saveToFirebase();
+  }
+
+  function editWork(id) {
+    hideDetailModal();
+    const item = appData.works.find(function (w) { return w.id === id; });
+    if (!item) return;
+
+    switchTab("work");
+    document.getElementById("editWorkId").value = item.id;
+    document.getElementById("workDesc").value = item.desc;
+    document.getElementById("workDate").value = item.date || getTodayISO();
+    document.getElementById("workQty").value = item.qty || 1;
+    document.getElementById("workClient").value = item.client;
+    document.getElementById("workCategory").value = appData.workFolders.indexOf(item.category) !== -1 ? item.category : "Outros";
+    document.getElementById("workSubfolder").value = item.subfolder || "";
+
+    document.getElementById("formTitle").textContent = "✏️ Editar Registo";
+    document.getElementById("cancelEditBtn").classList.remove("hidden");
+    document.getElementById("partHintBox").classList.add("hidden");
+    document.getElementById("workFormCard").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function deleteWork(id) {
+    if (!confirm("Apagar este registo de trabalho?")) return;
+    hideDetailModal();
+    appData.works = appData.works.filter(function (w) { return w.id !== id; });
+    saveToFirebase();
+  }
+
+  function resetWorkForm() {
+    document.getElementById("editWorkId").value = "";
+    document.getElementById("workDesc").value = "";
+    document.getElementById("workDate").value = getTodayISO();
+    document.getElementById("workQty").value = 1;
+    document.getElementById("workClient").value = "";
+    document.getElementById("workSubfolder").value = "";
+    document.getElementById("formTitle").textContent = "➕ Novo Registo de Trabalho";
+    document.getElementById("cancelEditBtn").classList.add("hidden");
+    document.getElementById("partHintBox").classList.add("hidden");
+  }
+
+  function toggleWorkFolderMenu(cat) {
+    expandedWorkFolder = (expandedWorkFolder === cat) ? null : cat;
+    renderWorkFolders();
+  }
+
+  function startNewWorkInFolder(event, cat) {
+    event.stopPropagation();
+    resetWorkForm();
+    document.getElementById("workCategory").value = cat;
+    document.getElementById("formTitle").textContent = "➕ Novo em: " + cat;
+    document.getElementById("workFormCard").scrollIntoView({ behavior: "smooth", block: "start" });
+    setTimeout(function () { document.getElementById("workDesc").focus(); }, 250);
+  }
+
+  function filterWorksByFolder(event, cat) {
+    event.stopPropagation();
+    document.getElementById("filterCategory").value = cat;
+    renderWorkList();
+    document.getElementById("workListCard").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function renderWorkFolders() {
+    const container = document.getElementById("workFoldersList");
+    container.innerHTML = appData.workFolders.map(function (cat) {
+      const catWorks = appData.works.filter(function (w) { return w.category === cat; });
+      const totalQty = catWorks.reduce(function (acc, w) { return acc + (parseInt(w.qty, 10) || 1); }, 0);
+      const latest = catWorks[0];
+      const isExpanded = expandedWorkFolder === cat;
+      const subTag = latest && latest.subfolder ? " [" + latest.subfolder + "]" : "";
+
+      const summaryLineHtml = latest
+        ? '<div class="folder-quick-line" onclick="openWorkDetail(event, '' + latest.id + '')"><strong>' + escapeHtml(latest.date || "") + '</strong> · <strong>' + escapeHtml(latest.client) + '</strong>' + escapeHtml(subTag) + ': ' + escapeHtml(latest.desc.replace(/
+/g, " ")) + '</div>'
+        : '<div class="folder-quick-line" style="cursor:default;">Sem registos nesta pasta</div>';
+
+      const deleteBtnHtml = cat !== "Outros"
+        ? '<button type="button" class="btn btn-danger" style="flex:0 0 auto; width:auto;" onclick="deleteWorkFolder(event, '' + escapeJsSingle(cat) + '')">🗑️ Apagar pasta</button>'
+        : "";
+
+      const actionsBarHtml = isExpanded
+        ? '<div class="folder-actions-bar"><button type="button" class="btn btn-primary" onclick="startNewWorkInFolder(event, '' + escapeJsSingle(cat) + '')">✏️ Novo registo</button><button type="button" class="btn btn-outline" onclick="filterWorksByFolder(event, '' + escapeJsSingle(cat) + '')">📁 Ver (' + catWorks.length + ')</button>' + deleteBtnHtml + '</div>'
+        : "";
+
+      return '<div class="folder-card ' + (isExpanded ? "active-folder" : "") + '"><div class="folder-top" onclick="toggleWorkFolderMenu('' + escapeJsSingle(cat) + '')"><div class="folder-title-wrap"><span class="folder-count">' + totalQty + '</span><span class="folder-name">' + escapeHtml(cat) + '</span></div><span style="font-size:0.82rem; color:var(--muted);">' + (isExpanded ? "▲" : "▼") + '</span></div>' + summaryLineHtml + actionsBarHtml + "</div>";
+    }).join("");
+  }
+
+  function savePart() {
+    const id = document.getElementById("editPartId").value;
+    const desc = document.getElementById("partDesc").value.trim();
+    const client = document.getElementById("partClient").value.trim() || "Geral";
+    const date = document.getElementById("partDate").value || getTodayISO();
+    const category = document.getElementById("partCategory").value || "Geral";
+    const subfolder = document.getElementById("partSubfolder").value.trim();
+
+    if (!desc) {
+      alert("Indica qual a peça a pedir.");
+      return;
+    }
+
+    if (id) {
+      const idx = appData.parts.findIndex(function (p) { return p.id === id; });
+      if (idx > -1) {
+        appData.parts[idx] = {
+          id: id,
+          desc: desc,
+          client: client,
+          category: category,
+          subfolder: subfolder,
+          date: date,
+          done: Boolean(appData.parts[idx].done)
+        };
+      }
+    } else {
+      appData.parts.unshift({
+        id: "p_" + Date.now(),
+        desc: desc,
+        client: client,
+        category: category,
+        subfolder: subfolder,
+        date: date,
+        done: false
+      });
+    }
+
+    resetPartForm();
+    saveToFirebase();
+  }
+
+  function editPart(id) {
+    hideDetailModal();
+    const item = appData.parts.find(function (p) { return p.id === id; });
+    if (!item) return;
+
+    switchTab("parts");
+    document.getElementById("editPartId").value = item.id;
+    document.getElementById("partDesc").value = item.desc;
+    document.getElementById("partClient").value = item.client;
+    document.getElementById("partDate").value = item.date || getTodayISO();
+    document.getElementById("partCategory").value = appData.partFolders.indexOf(item.category) !== -1 ? item.category : "Geral";
+    document.getElementById("partSubfolder").value = item.subfolder || "";
+
+    document.getElementById("partFormTitle").textContent = "✏️ Editar Peça";
+    document.getElementById("savePartBtn").textContent = "💾 Guardar Alterações da Peça";
+    document.getElementById("cancelEditPartBtn").classList.remove("hidden");
+    document.getElementById("partFormCard").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function resetPartForm() {
+    document.getElementById("editPartId").value = "";
+    document.getElementById("partDesc").value = "";
+    document.getElementById("partClient").value = "";
+    document.getElementById("partDate").value = getTodayISO();
+    document.getElementById("partCategory").value = "Geral";
+    document.getElementById("partSubfolder").value = "";
+    document.getElementById("partFormTitle").textContent = "📦 Nova Peça a Pedir";
+    document.getElementById("savePartBtn").textContent = "➕ Guardar Peça na Lista";
+    document.getElementById("cancelEditPartBtn").classList.add("hidden");
+  }
+
+  function togglePartDone(id) {
+    const item = appData.parts.find(function (p) { return p.id === id; });
+    if (item) {
+      item.done = !item.done;
+      saveToFirebase();
+    }
+  }
+
+  function deletePart(id) {
+    if (!confirm("Remover esta peça da lista?")) return;
+    hideDetailModal();
+    appData.parts = appData.parts.filter(function (p) { return p.id !== id; });
+    saveToFirebase();
+  }
+
+  function togglePartFolderMenu(cat) {
+    expandedPartFolder = (expandedPartFolder === cat) ? null : cat;
+    renderPartFolders();
+  }
+
+  function startNewPartInFolder(event, cat) {
+    event.stopPropagation();
+    resetPartForm();
+    document.getElementById("partCategory").value = cat;
+    document.getElementById("partFormTitle").textContent = "📦 Nova Peça em: " + cat;
+    document.getElementById("partFormCard").scrollIntoView({ behavior: "smooth", block: "start" });
+    setTimeout(function () { document.getElementById("partDesc").focus(); }, 250);
+  }
+
+  function filterPartsByFolder(event, cat) {
+    event.stopPropagation();
+    activePartFolderFilter = cat;
+    renderPartsList();
+    document.getElementById("partsListCard").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function clearPartFilter() {
+    activePartFolderFilter = "";
+    renderPartsList();
+  }
+
+  function renderPartFolders() {
+    const container = document.getElementById("partFoldersList");
+    container.innerHTML = appData.partFolders.map(function (cat) {
+      const catParts = appData.parts.filter(function (p) { return p.category === cat; });
+      const pendingCount = catParts.filter(function (p) { return !p.done; }).length;
+      const latest = catParts[0];
+      const isExpanded = expandedPartFolder === cat;
+      const subTag = latest && latest.subfolder ? " [" + latest.subfolder + "]" : "";
+
+      const summaryLineHtml = latest
+        ? '<div class="folder-quick-line" onclick="openPartDetail(event, '' + latest.id + '')"><strong>' + escapeHtml(latest.date || "") + '</strong> · <strong>' + escapeHtml(latest.client) + '</strong>' + escapeHtml(subTag) + ': ' + escapeHtml(latest.desc.replace(/
+/g, " ")) + '</div>'
+        : '<div class="folder-quick-line" style="cursor:default;">Sem peças nesta pasta</div>';
+
+      const deleteBtnHtml = cat !== "Geral"
+        ? '<button type="button" class="btn btn-danger" style="flex:0 0 auto; width:auto;" onclick="deletePartFolder(event, '' + escapeJsSingle(cat) + '')">🗑️ Apagar pasta</button>'
+        : "";
+
+      const actionsBarHtml = isExpanded
+        ? '<div class="folder-actions-bar"><button type="button" class="btn btn-warning" onclick="startNewPartInFolder(event, '' + escapeJsSingle(cat) + '')">✏️ Nova peça</button><button type="button" class="btn btn-outline" onclick="filterPartsByFolder(event, '' + escapeJsSingle(cat) + '')">📁 Ver (' + catParts.length + ')</button>' + deleteBtnHtml + '</div>'
+        : "";
+
+      return '<div class="folder-card part-folder ' + (isExpanded ? "active-folder" : "") + '"><div class="folder-top" onclick="togglePartFolderMenu('' + escapeJsSingle(cat) + '')"><div class="folder-title-wrap"><span class="folder-count part-count">' + pendingCount + '</span><span class="folder-name">' + escapeHtml(cat) + '</span></div><span style="font-size:0.82rem; color:var(--muted);">' + (isExpanded ? "▲" : "▼") + '</span></div>' + summaryLineHtml + actionsBarHtml + "</div>";
+    }).join("");
+  }
+
+  function openWorkDetail(event, id) {
+    if (event) event.stopPropagation();
+    const item = appData.works.find(function (w) { return w.id === id; });
+    if (!item) return;
+
+    const subHtml = item.subfolder ? '<div class="detail-row"><span class="detail-label">Subpasta</span><div>' + escapeHtml(item.subfolder) + "</div></div>" : "";
+    document.getElementById("detailContent").innerHTML =
+      '<div class="detail-row"><span class="detail-label">Pasta / Categoria</span><span class="badge">' + escapeHtml(item.category) + " (" + (item.qty || 1) + 'x)</span></div>' +
+      subHtml +
+      '<div class="detail-row"><span class="detail-label">Data</span><div>' + escapeHtml(item.date || getTodayISO()) + "</div></div>" +
+      '<div class="detail-row"><span class="detail-label">Cliente / Local</span><div>' + escapeHtml(item.client) + "</div></div>" +
+      '<div class="detail-row"><span class="detail-label">Descrição Completa</span><div class="detail-text">' + escapeHtml(item.desc) + "</div></div>" +
+      '<div class="entry-actions" style="margin-top:14px;"><button type="button" class="btn btn-primary btn-sm" onclick="editWork('' + item.id + '')">✏️ Editar</button><button type="button" class="btn btn-danger btn-sm" onclick="deleteWork('' + item.id + '')">🗑️ Apagar</button></div>';
+    document.getElementById("detailModal").classList.remove("hidden");
+  }
+
+  function openPartDetail(event, id) {
+    if (event) event.stopPropagation();
+    const item = appData.parts.find(function (p) { return p.id === id; });
+    if (!item) return;
+
+    const cat = item.category || "Geral";
+    const subHtml = item.subfolder ? '<div class="detail-row"><span class="detail-label">Subpasta</span><div>' + escapeHtml(item.subfolder) + "</div></div>" : "";
+    document.getElementById("detailContent").innerHTML =
+      '<div class="detail-row"><span class="detail-label">Estado & Pasta</span><span class="badge ' + (item.done ? "badge-done" : "badge-part") + '">' + (item.done ? "✅ Pedida / Recebida" : "⏳ Por Pedir") + '</span><span class="badge badge-sub">' + escapeHtml(cat) + "</span></div>" +
+      subHtml +
+      '<div class="detail-row"><span class="detail-label">Data</span><div>' + escapeHtml(item.date || getTodayISO()) + "</div></div>" +
+      '<div class="detail-row"><span class="detail-label">Cliente / Equipamento</span><div>' + escapeHtml(item.client) + "</div></div>" +
+      '<div class="detail-row"><span class="detail-label">Peça / Referência</span><div class="detail-text">' + escapeHtml(item.desc) + "</div></div>" +
+      '<div class="entry-actions" style="margin-top:14px;"><button type="button" class="btn btn-outline btn-sm" onclick="togglePartDone('' + item.id + ''); setTimeout(function(){ openPartDetail(null, '' + item.id + ''); }, 200);">' + (item.done ? "↩️ Reabrir" : "✅ Marcar Pedida") + '</button><button type="button" class="btn btn-primary btn-sm" onclick="editPart('' + item.id + '')">✏️ Editar</button><button type="button" class="btn btn-danger btn-sm" onclick="deletePart('' + item.id + '')">🗑️ Apagar</button></div>';
+    document.getElementById("detailModal").classList.remove("hidden");
+  }
+
+  function hideDetailModal() {
+    document.getElementById("detailModal").classList.add("hidden");
+  }
+
+  function closeDetailModal(event) {
+    if (event.target.id === "detailModal") hideDetailModal();
+  }
+
+  function clearWorkFilters() {
+    document.getElementById("filterText").value = "";
+    document.getElementById("filterCategory").value = "";
+    document.getElementById("filterDateFrom").value = "";
+    document.getElementById("filterDateTo").value = "";
+    renderWorkList();
+  }
+
+  function renderWorkList() {
+    const q = document.getElementById("filterText").value.toLowerCase();
+    const cat = document.getElementById("filterCategory").value;
+    const dFrom = document.getElementById("filterDateFrom").value;
+    const dTo = document.getElementById("filterDateTo").value;
+
+    const banner = document.getElementById("activeWorkFilterBanner");
+    const bannerText = document.getElementById("activeWorkFilterText");
+    const listTitle = document.getElementById("workListTitle");
+
+    if (cat) {
+      banner.classList.remove("hidden");
+      bannerText.textContent = "📁 Pasta: " + cat;
+      listTitle.textContent = "📁 " + cat;
+    } else {
+      banner.classList.add("hidden");
+      listTitle.textContent = "📋 Registos Guardados";
+    }
+
+    const filtered = appData.works.filter(function (w) {
+      if (cat && w.category !== cat) return false;
+      if (dFrom && (w.date || "") < dFrom) return false;
+      if (dTo && (w.date || "") > dTo) return false;
+      if (q && !(
+        w.desc.toLowerCase().indexOf(q) !== -1 ||
+        w.client.toLowerCase().indexOf(q) !== -1 ||
+        (w.subfolder || "").toLowerCase().indexOf(q) !== -1
+      )) return false;
+      return true;
+    });
+
+    const container = document.getElementById("workList");
+    if (filtered.length === 0) {
+      container.innerHTML = '<p style="color:var(--muted); text-align:center;">Nenhum registo encontrado.</p>';
+      return;
+    }
+
+    container.innerHTML = filtered.map(function (w) {
+      return '<div class="entry-item" onclick="openWorkDetail(event, '' + w.id + '')"><div class="entry-header"><div><span class="badge">' + escapeHtml(w.category) + " (" + (w.qty || 1) + 'x)</span>' + (w.subfolder ? '<span class="badge badge-sub">📂 ' + escapeHtml(w.subfolder) + "</span>" : "") + '</div><span style="font-size:0.8rem; color:var(--muted);">' + escapeHtml(w.date || "") + '</span></div><div class="entry-meta"><strong>Cliente:</strong> ' + escapeHtml(w.client) + '</div><div class="entry-desc">' + escapeHtml(w.desc) + '</div><div class="entry-actions" onclick="event.stopPropagation()"><button type="button" class="btn btn-outline btn-sm" onclick="openWorkDetail(event, '' + w.id + '')">🔎 Ver pormenor</button><button type="button" class="btn btn-outline btn-sm" onclick="editWork('' + w.id + '')">✏️ Editar</button><button type="button" class="btn btn-danger btn-sm" onclick="deleteWork('' + w.id + '')">🗑️ Apagar</button></div></div>';
+    }).join("");
+  }
+
+  function renderPartsList() {
+    const container = document.getElementById("partsList");
+    const banner = document.getElementById("activePartFilterBanner");
+    const bannerText = document.getElementById("activePartFilterText");
+    const listTitle = document.getElementById("partsListTitle");
+    const clearBtn = document.getElementById("clearPartFilterBtn");
+
+    if (activePartFolderFilter) {
+      banner.classList.remove("hidden");
+      clearBtn.classList.remove("hidden");
+      bannerText.textContent = "📁 Pasta de Peças: " + activePartFolderFilter;
+      listTitle.textContent = "🛒 Peças — " + activePartFolderFilter;
+    } else {
+      banner.classList.add("hidden");
+      clearBtn.classList.add("hidden");
+      listTitle.textContent = "🛒 Lista de Peças Pendentes / Encomendadas";
+    }
+
+    const filtered = appData.parts.filter(function (p) {
+      const cat = p.category || "Geral";
+      if (activePartFolderFilter && cat !== activePartFolderFilter) return false;
+      return true;
+    });
+
+    if (filtered.length === 0) {
+      container.innerHTML = '<p style="color:var(--muted); text-align:center;">Nenhuma peça na lista.</p>';
+      return;
+    }
+
+    container.innerHTML = filtered.map(function (p) {
+      const cat = p.category || "Geral";
+      return '<div class="entry-item part-item ' + (p.done ? "part-done" : "") + '" onclick="openPartDetail(event, '' + p.id + '')"><div class="entry-header"><div><span class="badge ' + (p.done ? "badge-done" : "badge-part") + '">' + (p.done ? "✅ Pedida / Recebida" : "⏳ Por Pedir") + '</span><span class="badge badge-sub">' + escapeHtml(cat) + "</span>" + (p.subfolder ? '<span class="badge badge-sub">📂 ' + escapeHtml(p.subfolder) + "</span>" : "") + '</div><span style="font-size:0.8rem; color:var(--muted);">' + escapeHtml(p.date || "") + '</span></div><div class="entry-meta"><strong>Cliente:</strong> ' + escapeHtml(p.client) + '</div><div class="entry-desc">' + escapeHtml(p.desc) + '</div><div class="entry-actions" onclick="event.stopPropagation()"><button type="button" class="btn btn-outline btn-sm" onclick="openPartDetail(event, '' + p.id + '')">🔎 Ver pormenor</button><button type="button" class="btn btn-outline btn-sm" onclick="togglePartDone('' + p.id + '')">' + (p.done ? "↩️ Reabrir" : "✅ Marcar Pedida") + '</button><button type="button" class="btn btn-outline btn-sm" onclick="editPart('' + p.id + '')">✏️ Editar</button><button type="button" class="btn btn-danger btn-sm" onclick="deletePart('' + p.id + '')">🗑️ Apagar</button></div></div>';
+    }).join("");
+  }
+
+  function exportData() {
+    const blob = new Blob([JSON.stringify(appData, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "diario_trabalho_backup_" + getTodayISO() + ".json";
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function importData(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function (e) {
+      try {
+        const imported = JSON.parse(e.target.result);
+        appData = normalizeImportedData(imported);
+        saveToFirebase().then(function () {
+          alert("Importados " + appData.works.length + " trabalhos e " + appData.parts.length + " peças com sucesso!");
+        });
+      } catch (err) {
+        alert("Ficheiro JSON inválido.");
+      }
+      event.target.value = "";
+    };
+    reader.readAsText(file);
+  }
+
+  function escapeJsSingle(str) {
+    if (!str) return "";
+    return String(str).replace(/\/g, "\\").replace(/'/g, "\'");
+  }
+
+  function escapeHtml(str) {
+    if (!str) return "";
+    return String(str).replace(/[&<>"']/g, function (m) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m];
+    });
+  }
+</script>
+
+</body>
+</html>
 
