@@ -249,11 +249,12 @@
         <div>
           <label for="workCategory">Subpasta / Categoria</label>
           <select id="workCategory">
-            <option value="Elevadores">🏗️ Elevadores</option>
+            <option value="Montagem de Elevador">🏗️ Montagem de Elevador</option>
+            <option value="Arranjo de Elevador">🔧 Arranjo de Elevador</option>
             <option value="Certificações">📜 Certificações</option>
-            <option value="Ar Comprimido">💨 Ar Comprimido</option>
-            <option value="Compressores">⚙️ Compressores</option>
-            <option value="Queimadores">🔥 Queimadores</option>
+            <option value="Montagem de Ar Comprimido">💨 Montagem de Ar Comprimido</option>
+            <option value="Arranjo de Compressor">⚙️ Arranjo de Compressor</option>
+            <option value="Arranjo de Queimador">🔥 Arranjo de Queimador</option>
             <option value="Outros">🛠️ Outros</option>
           </select>
         </div>
@@ -280,11 +281,12 @@
           <label for="filterCategory">Subpasta</label>
           <select id="filterCategory" onchange="renderWorkList()">
             <option value="">Todas</option>
-            <option value="Elevadores">Elevadores</option>
+            <option value="Montagem de Elevador">Montagem de Elevador</option>
+            <option value="Arranjo de Elevador">Arranjo de Elevador</option>
             <option value="Certificações">Certificações</option>
-            <option value="Ar Comprimido">Ar Comprimido</option>
-            <option value="Compressores">Compressores</option>
-            <option value="Queimadores">Queimadores</option>
+            <option value="Montagem de Ar Comprimido">Montagem de Ar Comprimido</option>
+            <option value="Arranjo de Compressor">Arranjo de Compressor</option>
+            <option value="Arranjo de Queimador">Arranjo de Queimador</option>
             <option value="Outros">Outros</option>
           </select>
         </div>
@@ -350,6 +352,16 @@
 <script>
   const FIREBASE_DB_URL = "https://diario-trabalho-default-rtdb.europe-west1.firebasedatabase.app/dados.json";
 
+  const CATEGORIES = [
+    "Montagem de Elevador",
+    "Arranjo de Elevador",
+    "Certificações",
+    "Montagem de Ar Comprimido",
+    "Arranjo de Compressor",
+    "Arranjo de Queimador",
+    "Outros"
+  ];
+
   let appData = {
     works: [],
     parts: []
@@ -366,9 +378,8 @@
     const localSaved = localStorage.getItem('diario_trabalho_cache');
     if (localSaved) {
       try {
-        appData = JSON.parse(localSaved);
-        if (!appData.works) appData.works = [];
-        if (!appData.parts) appData.parts = [];
+        const parsed = JSON.parse(localSaved);
+        appData = normalizeImportedData(parsed);
         refreshUI();
       } catch (e) {}
     }
@@ -377,6 +388,37 @@
     setInterval(loadFromFirebase, 15000);
     setupVoice();
   };
+
+  function normalizeImportedData(raw) {
+    const worksSource = Array.isArray(raw)
+      ? raw
+      : (Array.isArray(raw?.works) ? raw.works
+        : (Array.isArray(raw?.entries) ? raw.entries
+          : (raw?.works ? Object.values(raw.works) : (raw?.entries ? Object.values(raw.entries) : []))));
+
+    const partsSource = Array.isArray(raw?.parts)
+      ? raw.parts
+      : (raw?.parts ? Object.values(raw.parts) : []);
+
+    const works = worksSource.map((w, i) => ({
+      id: String(w.id ?? ('w_' + Date.now() + '_' + i)),
+      date: w.date || new Date().toISOString().split('T')[0],
+      qty: parseInt(w.qty) || 1,
+      client: w.client || 'Sem cliente',
+      category: CATEGORIES.includes(w.category) ? w.category : 'Outros',
+      desc: w.desc || ''
+    }));
+
+    const parts = partsSource.map((p, i) => ({
+      id: String(p.id ?? ('p_' + Date.now() + '_' + i)),
+      date: p.date || new Date().toISOString().split('T')[0],
+      client: p.client || 'Geral',
+      desc: p.desc || '',
+      done: Boolean(p.done ?? p.ordered ?? false)
+    }));
+
+    return { works, parts };
+  }
 
   function setSyncBadge(status, text) {
     const badge = document.getElementById('syncStatus');
@@ -391,8 +433,7 @@
       const data = await res.json();
 
       if (data) {
-        appData.works = Array.isArray(data.works) ? data.works : (data.works ? Object.values(data.works) : []);
-        appData.parts = Array.isArray(data.parts) ? data.parts : (data.parts ? Object.values(data.parts) : []);
+        appData = normalizeImportedData(data);
         localStorage.setItem('diario_trabalho_cache', JSON.stringify(appData));
       }
       setSyncBadge('ok', '☁️ Sincronizado (Android & PC)');
@@ -517,11 +558,12 @@
   function autoDetectCategory(text) {
     const t = text.toLowerCase();
     const sel = document.getElementById('workCategory');
-    if (t.includes('elevador')) sel.value = 'Elevadores';
+    if (t.includes('montar elevador') || t.includes('montagem de elevador')) sel.value = 'Montagem de Elevador';
+    else if (t.includes('elevador')) sel.value = 'Arranjo de Elevador';
     else if (t.includes('certifica')) sel.value = 'Certificações';
-    else if (t.includes('ar comprimido') || t.includes('tubagem')) sel.value = 'Ar Comprimido';
-    else if (t.includes('compressor')) sel.value = 'Compressores';
-    else if (t.includes('queimador') || t.includes('caldeira') || t.includes('gasóleo')) sel.value = 'Queimadores';
+    else if (t.includes('ar comprimido') || t.includes('tubagem')) sel.value = 'Montagem de Ar Comprimido';
+    else if (t.includes('compressor')) sel.value = 'Arranjo de Compressor';
+    else if (t.includes('queimador') || t.includes('caldeira') || t.includes('gasóleo')) sel.value = 'Arranjo de Queimador';
   }
 
   function checkPartHint() {
@@ -584,7 +626,7 @@
     document.getElementById('workDate').value = item.date;
     document.getElementById('workQty').value = item.qty || 1;
     document.getElementById('workClient').value = item.client;
-    document.getElementById('workCategory').value = item.category;
+    document.getElementById('workCategory').value = CATEGORIES.includes(item.category) ? item.category : 'Outros';
 
     document.getElementById('formTitle').textContent = '✏️ Editar Registo';
     document.getElementById('cancelEditBtn').classList.remove('hidden');
@@ -646,9 +688,8 @@
   }
 
   function renderStats() {
-    const cats = ['Elevadores', 'Certificações', 'Ar Comprimido', 'Compressores', 'Queimadores', 'Outros'];
     const totals = {};
-    cats.forEach(c => totals[c] = 0);
+    CATEGORIES.forEach(c => totals[c] = 0);
 
     appData.works.forEach(w => {
       const c = totals.hasOwnProperty(w.category) ? w.category : 'Outros';
@@ -656,7 +697,7 @@
     });
 
     const grid = document.getElementById('statsGrid');
-    grid.innerHTML = cats.map(c => `
+    grid.innerHTML = CATEGORIES.map(c => `
       <div class="stat-box">
         <div class="stat-num">${totals[c]}</div>
         <div class="stat-label">${c}</div>
@@ -748,14 +789,9 @@
     reader.onload = async (e) => {
       try {
         const imported = JSON.parse(e.target.result);
-        if (Array.isArray(imported)) {
-          appData.works = imported;
-        } else {
-          appData.works = imported.works || [];
-          appData.parts = imported.parts || [];
-        }
+        appData = normalizeImportedData(imported);
         await saveToFirebase();
-        alert('Cópia importada e sincronizada com a nuvem!');
+        alert(`Importados ${appData.works.length} trabalhos e ${appData.parts.length} peças com sucesso!`);
       } catch (err) {
         alert('Ficheiro JSON inválido.');
       }
