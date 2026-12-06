@@ -511,7 +511,8 @@
   <div class="card">
     <h2>Copia de Seguranca (JSON)</h2>
     <div class="backup-row">
-      <button type="button" class="btn btn-outline" onclick="exportData()">Exportar Copia</button>
+      <button type="button" class="btn btn-primary" onclick="exportExcelCSV()">Exportar Excel (CSV)</button>
+      <button type="button" class="btn btn-outline" onclick="exportData()">Exportar Copia (JSON)</button>
       <button type="button" class="btn btn-outline" onclick="document.getElementById('importFile').click()">Importar Copia</button>
       <input type="file" id="importFile" accept="*/*" class="hidden" onchange="importData(event)">
     </div>
@@ -718,6 +719,39 @@
     saveToFirebase();
   }
 
+  function renameWorkFolder(event, oldCat) {
+    event.stopPropagation();
+    if (oldCat === "Outros") {
+      alert("A pasta 'Outros' nao pode ser renomeada.");
+      return;
+    }
+    const nextName = prompt("Novo nome para a pasta de trabalho:", oldCat);
+    if (nextName === null) return;
+    const trimmed = nextName.trim();
+    if (!trimmed) {
+      alert("O nome da pasta nao pode estar vazio.");
+      return;
+    }
+    if (trimmed === oldCat) return;
+    if (appData.workFolders.some(function (f) { return f.toLowerCase() === trimmed.toLowerCase(); })) {
+      alert("Ja existe uma pasta com esse nome.");
+      return;
+    }
+    appData.workFolders = appData.workFolders.map(function (f) { return f === oldCat ? trimmed : f; });
+    appData.works = appData.works.map(function (w) {
+      if (w.category === oldCat) return Object.assign({}, w, { category: trimmed });
+      return w;
+    });
+    if (expandedWorkFolder === oldCat) expandedWorkFolder = trimmed;
+    if (document.getElementById("filterCategory").value === oldCat) {
+      document.getElementById("filterCategory").value = trimmed;
+    }
+    if (document.getElementById("workCategory").value === oldCat) {
+      document.getElementById("workCategory").value = trimmed;
+    }
+    saveToFirebase();
+  }
+
   function deleteWorkFolder(event, cat) {
     event.stopPropagation();
     if (cat === "Outros") {
@@ -758,6 +792,37 @@
     appData.partFolders.push(name);
     input.value = "";
     document.getElementById("newPartFolderBox").classList.add("hidden");
+    saveToFirebase();
+  }
+
+  function renamePartFolder(event, oldCat) {
+    event.stopPropagation();
+    if (oldCat === "Geral") {
+      alert("A pasta 'Geral' nao pode ser renomeada.");
+      return;
+    }
+    const nextName = prompt("Novo nome para a pasta de pecas:", oldCat);
+    if (nextName === null) return;
+    const trimmed = nextName.trim();
+    if (!trimmed) {
+      alert("O nome da pasta nao pode estar vazio.");
+      return;
+    }
+    if (trimmed === oldCat) return;
+    if (appData.partFolders.some(function (f) { return f.toLowerCase() === trimmed.toLowerCase(); })) {
+      alert("Ja existe uma pasta com esse nome.");
+      return;
+    }
+    appData.partFolders = appData.partFolders.map(function (f) { return f === oldCat ? trimmed : f; });
+    appData.parts = appData.parts.map(function (p) {
+      if (p.category === oldCat) return Object.assign({}, p, { category: trimmed });
+      return p;
+    });
+    if (expandedPartFolder === oldCat) expandedPartFolder = trimmed;
+    if (activePartFolderFilter === oldCat) activePartFolderFilter = trimmed;
+    if (document.getElementById("partCategory").value === oldCat) {
+      document.getElementById("partCategory").value = trimmed;
+    }
     saveToFirebase();
   }
 
@@ -1078,12 +1143,16 @@
         ? '<div class="folder-quick-line" onclick="openWorkDetail(event, \'' + escapeJsSingle(latest.id) + '\')"><strong>' + escapeHtml(latest.date || "") + '</strong> · <strong>' + escapeHtml(latest.client) + '</strong>' + escapeHtml(subTag) + ': ' + escapeHtml(cleanDesc) + '</div>'
         : '<div class="folder-quick-line" style="cursor:default;">Sem registos nesta pasta</div>';
 
+      const renameBtnHtml = cat !== "Outros"
+        ? '<button type="button" class="btn btn-outline" style="flex:0 0 auto; width:auto;" onclick="renameWorkFolder(event, \'' + escapeJsSingle(cat) + '\')">Renomear</button>'
+        : "";
+
       const deleteBtnHtml = cat !== "Outros"
         ? '<button type="button" class="btn btn-danger" style="flex:0 0 auto; width:auto;" onclick="deleteWorkFolder(event, \'' + escapeJsSingle(cat) + '\')">Apagar pasta</button>'
         : "";
 
       const actionsBarHtml = isExpanded
-        ? '<div class="folder-actions-bar"><button type="button" class="btn btn-primary" onclick="startNewWorkInFolder(event, \'' + escapeJsSingle(cat) + '\')">Novo registo</button><button type="button" class="btn btn-outline" onclick="filterWorksByFolder(event, \'' + escapeJsSingle(cat) + '\')">Ver (' + catWorks.length + ')</button>' + deleteBtnHtml + '</div>'
+        ? '<div class="folder-actions-bar"><button type="button" class="btn btn-primary" onclick="startNewWorkInFolder(event, \'' + escapeJsSingle(cat) + '\')">Novo registo</button><button type="button" class="btn btn-outline" onclick="filterWorksByFolder(event, \'' + escapeJsSingle(cat) + '\')">Ver (' + catWorks.length + ')</button>' + renameBtnHtml + deleteBtnHtml + '</div>'
         : "";
 
       return '<div class="folder-card ' + (isExpanded ? "active-folder" : "") + '"><div class="folder-top" onclick="toggleWorkFolderMenu(\'' + escapeJsSingle(cat) + '\')"><div class="folder-title-wrap"><span class="folder-count">' + totalQty + '</span><span class="folder-name">' + escapeHtml(cat) + '</span></div><span style="font-size:0.82rem; color:var(--muted);">' + (isExpanded ? "^" : "v") + '</span></div>' + summaryLineHtml + actionsBarHtml + "</div>";
@@ -1218,12 +1287,16 @@
         ? '<div class="folder-quick-line" onclick="openPartDetail(event, \'' + escapeJsSingle(latest.id) + '\')"><strong>' + escapeHtml(latest.date || "") + '</strong> · <strong>' + escapeHtml(latest.client) + '</strong>' + escapeHtml(subTag) + ': ' + escapeHtml(cleanDesc) + '</div>'
         : '<div class="folder-quick-line" style="cursor:default;">Sem pecas nesta pasta</div>';
 
+      const renameBtnHtml = cat !== "Geral"
+        ? '<button type="button" class="btn btn-outline" style="flex:0 0 auto; width:auto;" onclick="renamePartFolder(event, \'' + escapeJsSingle(cat) + '\')">Renomear</button>'
+        : "";
+
       const deleteBtnHtml = cat !== "Geral"
         ? '<button type="button" class="btn btn-danger" style="flex:0 0 auto; width:auto;" onclick="deletePartFolder(event, \'' + escapeJsSingle(cat) + '\')">Apagar pasta</button>'
         : "";
 
       const actionsBarHtml = isExpanded
-        ? '<div class="folder-actions-bar"><button type="button" class="btn btn-warning" onclick="startNewPartInFolder(event, \'' + escapeJsSingle(cat) + '\')">Nova peca</button><button type="button" class="btn btn-outline" onclick="filterPartsByFolder(event, \'' + escapeJsSingle(cat) + '\')">Ver (' + catParts.length + ')</button>' + deleteBtnHtml + '</div>'
+        ? '<div class="folder-actions-bar"><button type="button" class="btn btn-warning" onclick="startNewPartInFolder(event, \'' + escapeJsSingle(cat) + '\')">Nova peca</button><button type="button" class="btn btn-outline" onclick="filterPartsByFolder(event, \'' + escapeJsSingle(cat) + '\')">Ver (' + catParts.length + ')</button>' + renameBtnHtml + deleteBtnHtml + '</div>'
         : "";
 
       return '<div class="folder-card part-folder ' + (isExpanded ? "active-folder" : "") + '"><div class="folder-top" onclick="togglePartFolderMenu(\'' + escapeJsSingle(cat) + '\')"><div class="folder-title-wrap"><span class="folder-count part-count">' + pendingCount + '</span><span class="folder-name">' + escapeHtml(cat) + '</span></div><span style="font-size:0.82rem; color:var(--muted);">' + (isExpanded ? "^" : "v") + '</span></div>' + summaryLineHtml + actionsBarHtml + "</div>";
@@ -1354,6 +1427,51 @@
       const cat = p.category || "Geral";
       return '<div class="entry-item part-item ' + (p.done ? "part-done" : "") + '" onclick="openPartDetail(event, \'' + escapeJsSingle(p.id) + '\')"><div class="entry-header"><div><span class="badge ' + (p.done ? "badge-done" : "badge-part") + '">' + (p.done ? "Pedida / Recebida" : "Por Pedir") + '</span><span class="badge badge-sub">' + escapeHtml(cat) + "</span>" + (p.subfolder ? '<span class="badge badge-sub">' + escapeHtml(p.subfolder) + "</span>" : "") + '</div><span style="font-size:0.8rem; color:var(--muted);">' + escapeHtml(p.date || "") + '</span></div><div class="entry-meta"><strong>Cliente:</strong> ' + escapeHtml(p.client) + '</div><div class="entry-desc">' + escapeHtml(p.desc) + '</div><div class="entry-actions" onclick="event.stopPropagation()"><button type="button" class="btn btn-outline btn-sm" onclick="openPartDetail(event, \'' + escapeJsSingle(p.id) + '\')">Ver pormenor</button><button type="button" class="btn btn-outline btn-sm" onclick="togglePartDone(\'' + escapeJsSingle(p.id) + '\')">' + (p.done ? "Reabrir" : "Marcar Pedida") + '</button><button type="button" class="btn btn-outline btn-sm" onclick="editPart(\'' + escapeJsSingle(p.id) + '\')">Editar</button><button type="button" class="btn btn-danger btn-sm" onclick="deletePart(\'' + escapeJsSingle(p.id) + '\')">Apagar</button></div></div>';
     }).join("");
+  }
+
+  function csvCell(val) {
+    const s = String(val === undefined || val === null ? "" : val).replace(/"/g, '""');
+    return '"' + s + '"';
+  }
+
+  function exportExcelCSV() {
+    const rows = [];
+    rows.push(["Tipo", "Estado", "Data", "Qtd", "Cliente_Local", "Pasta", "Subpasta", "Descricao"].map(csvCell).join(";"));
+
+    appData.works.forEach(function (w) {
+      rows.push([
+        "Trabalho",
+        "Registado",
+        w.date || "",
+        w.qty || 1,
+        w.client || "",
+        w.category || "Outros",
+        w.subfolder || "",
+        w.desc || ""
+      ].map(csvCell).join(";"));
+    });
+
+    appData.parts.forEach(function (p) {
+      rows.push([
+        "Peca a Pedir",
+        p.done ? "Pedida / Recebida" : "Por Pedir",
+        p.date || "",
+        1,
+        p.client || "",
+        p.category || "Geral",
+        p.subfolder || "",
+        p.desc || ""
+      ].map(csvCell).join(";"));
+    });
+
+    const csvContent = "\uFEFF" + rows.join("\r\n");
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "diario_trabalho_excel_" + getTodayISO() + ".csv";
+    a.click();
+    URL.revokeObjectURL(url);
   }
 
   function exportData() {
