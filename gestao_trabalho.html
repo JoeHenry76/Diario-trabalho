@@ -156,4 +156,655 @@
       border-left: 4px solid var(--primary-light);
       border-radius: 8px;
       padding: 12px;
-      margin-bottom
+      margin-bottom: 10px;
+      background: #fff;
+    }
+    .entry-item.part-item { border-left-color: var(--warning); }
+    .entry-item.part-done { border-left-color: var(--success); opacity: 0.75; }
+
+    .entry-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: #dbeafe;
+      color: var(--primary);
+    }
+    .badge-part { background: #fef3c7; color: #92400e; }
+    .badge-done { background: #dcfce7; color: #166534; }
+
+    .entry-meta { font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; }
+    .entry-desc { font-size: 0.95rem; white-space: pre-wrap; margin-bottom: 8px; line-height: 1.4; }
+    .entry-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .hidden { display: none !important; }
+    .backup-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .backup-row .btn { flex: 1; min-width: 140px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🔧 Diário Técnico de Trabalho</h1>
+  <div id="syncStatus" class="sync-badge">⏳ A ligar à nuvem...</div>
+</header>
+
+<div class="container">
+
+  <!-- Navegação Principal -->
+  <div class="tabs">
+    <button class="tab-btn active" id="tabWorkBtn" onclick="switchTab('work')">📋 Trabalhos (<span id="countWorkTab">0</span>)</button>
+    <button class="tab-btn" id="tabPartsBtn" onclick="switchTab('parts')">📦 Peças a Pedir (<span id="countPartsTab">0</span>)</button>
+  </div>
+
+  <!-- SECÇÃO 1: TRABALHOS -->
+  <div id="workSection">
+    <div class="card">
+      <h2>
+        <span id="formTitle">➕ Novo Registo de Trabalho</span>
+        <button id="cancelEditBtn" class="btn btn-outline btn-sm hidden" onclick="resetWorkForm()">Cancelar</button>
+      </h2>
+
+      <input type="hidden" id="editWorkId">
+
+      <button type="button" id="voiceBtn" class="btn btn-voice" onclick="toggleVoice()">🎤 Falar para Transcrever</button>
+      <div id="voiceStatus" class="voice-status"></div>
+
+      <label for="workDesc">Descrição do Trabalho / Avaria / Material</label>
+      <textarea id="workDesc" placeholder="Ex: Reparação de queimador a gasóleo no cliente Silva. Preciso pedir bomba Suntec..." oninput="checkPartHint()"></textarea>
+
+      <div id="partHintBox" class="part-alert hidden">
+        💡 <strong>Detetado pedido de peça!</strong> Queres adicionar também à lista de <em>Peças a Pedir</em> ao guardar?
+        <div style="margin-top:6px;">
+          <label style="display:inline-flex; align-items:center; gap:6px; font-weight:normal; margin:0;">
+            <input type="checkbox" id="autoAddPart" style="width:auto; margin:0;" checked> Sim, criar registo em "Peças a Pedir"
+          </label>
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label for="workDate">Data</label>
+          <input type="date" id="workDate">
+        </div>
+        <div>
+          <label for="workQty">Qtd. Equipamentos</label>
+          <input type="number" id="workQty" value="1" min="1">
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label for="workClient">Cliente / Local</label>
+          <input type="text" id="workClient" placeholder="Nome do cliente ou oficina">
+        </div>
+        <div>
+          <label for="workCategory">Subpasta / Categoria</label>
+          <select id="workCategory">
+            <option value="Montagem de Elevador">🏗️ Montagem de Elevador</option>
+            <option value="Arranjo de Elevador">🔧 Arranjo de Elevador</option>
+            <option value="Certificações">📜 Certificações</option>
+            <option value="Montagem de Ar Comprimido">💨 Montagem de Ar Comprimido</option>
+            <option value="Arranjo de Compressor">⚙️ Arranjo de Compressor</option>
+            <option value="Arranjo de Queimador">🔥 Arranjo de Queimador</option>
+            <option value="Outros">🛠️ Outros</option>
+          </select>
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-primary" onclick="saveWork()">💾 Guardar Registo</button>
+    </div>
+
+    <!-- Resumo por Categoria -->
+    <div class="card">
+      <h2>📊 Resumo de Equipamentos / Serviços</h2>
+      <div class="stats-grid" id="statsGrid"></div>
+    </div>
+
+    <!-- Filtros -->
+    <div class="card">
+      <h2>🔍 Pesquisar e Filtrar</h2>
+      <div class="row">
+        <div>
+          <label for="filterText">Cliente ou Palavra</label>
+          <input type="text" id="filterText" placeholder="Pesquisar..." oninput="renderWorkList()">
+        </div>
+        <div>
+          <label for="filterCategory">Subpasta</label>
+          <select id="filterCategory" onchange="renderWorkList()">
+            <option value="">Todas</option>
+            <option value="Montagem de Elevador">Montagem de Elevador</option>
+            <option value="Arranjo de Elevador">Arranjo de Elevador</option>
+            <option value="Certificações">Certificações</option>
+            <option value="Montagem de Ar Comprimido">Montagem de Ar Comprimido</option>
+            <option value="Arranjo de Compressor">Arranjo de Compressor</option>
+            <option value="Arranjo de Queimador">Arranjo de Queimador</option>
+            <option value="Outros">Outros</option>
+          </select>
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label for="filterDateFrom">De Data</label>
+          <input type="date" id="filterDateFrom" onchange="renderWorkList()">
+        </div>
+        <div>
+          <label for="filterDateTo">Até Data</label>
+          <input type="date" id="filterDateTo" onchange="renderWorkList()">
+        </div>
+      </div>
+      <button type="button" class="btn btn-outline btn-sm" onclick="clearFilters()">Limpar Filtros</button>
+    </div>
+
+    <!-- Lista de Trabalhos -->
+    <div class="card">
+      <h2>📁 Registos Guardados</h2>
+      <div id="workList"></div>
+    </div>
+  </div>
+
+  <!-- SECÇÃO 2: PEÇAS A PEDIR -->
+  <div id="partsSection" class="hidden">
+    <div class="card">
+      <h2>📦 Adicionar Peça a Pedir</h2>
+      <label for="partDesc">Peça / Referência</label>
+      <input type="text" id="partDesc" placeholder="Ex: Válvula solenoide, correia, sensor...">
+
+      <div class="row">
+        <div>
+          <label for="partClient">Cliente / Equipamento</label>
+          <input type="text" id="partClient" placeholder="Para que cliente/máquina">
+        </div>
+        <div>
+          <label for="partDate">Data</label>
+          <input type="date" id="partDate">
+        </div>
+      </div>
+      <button type="button" class="btn btn-warning" onclick="addPartManual()">➕ Adicionar à Lista de Pedidos</button>
+    </div>
+
+    <div class="card">
+      <h2>🛒 Lista de Peças Pendentes / Encomendadas</h2>
+      <div id="partsList"></div>
+    </div>
+  </div>
+
+  <!-- Cópia de Segurança -->
+  <div class="card">
+    <h2>☁️ Cópia de Segurança (JSON)</h2>
+    <div class="backup-row">
+      <button type="button" class="btn btn-outline" onclick="exportData()">⬇️ Exportar Cópia</button>
+      <button type="button" class="btn btn-outline" onclick="document.getElementById('importFile').click()">⬆️ Importar Cópia</button>
+      <input type="file" id="importFile" accept="*/*" class="hidden" onchange="importData(event)">
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const FIREBASE_DB_URL = "https://diario-trabalho-default-rtdb.europe-west1.firebasedatabase.app/dados.json";
+
+  const CATEGORIES = [
+    "Montagem de Elevador",
+    "Arranjo de Elevador",
+    "Certificações",
+    "Montagem de Ar Comprimido",
+    "Arranjo de Compressor",
+    "Arranjo de Queimador",
+    "Outros"
+  ];
+
+  let appData = {
+    works: [],
+    parts: []
+  };
+
+  let recognition = null;
+  let isRecording = false;
+
+  window.onload = async () => {
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('workDate').value = today;
+    document.getElementById('partDate').value = today;
+
+    const localSaved = localStorage.getItem('diario_trabalho_cache');
+    if (localSaved) {
+      try {
+        const parsed = JSON.parse(localSaved);
+        appData = normalizeImportedData(parsed);
+        refreshUI();
+      } catch (e) {}
+    }
+
+    await loadFromFirebase();
+    setInterval(loadFromFirebase, 15000);
+    setupVoice();
+  };
+
+  function normalizeImportedData(raw) {
+    const worksSource = Array.isArray(raw)
+      ? raw
+      : (Array.isArray(raw?.works) ? raw.works
+        : (Array.isArray(raw?.entries) ? raw.entries
+          : (raw?.works ? Object.values(raw.works) : (raw?.entries ? Object.values(raw.entries) : []))));
+
+    const partsSource = Array.isArray(raw?.parts)
+      ? raw.parts
+      : (raw?.parts ? Object.values(raw.parts) : []);
+
+    const works = worksSource.map((w, i) => ({
+      id: String(w.id ?? ('w_' + Date.now() + '_' + i)),
+      date: w.date || new Date().toISOString().split('T')[0],
+      qty: parseInt(w.qty) || 1,
+      client: w.client || 'Sem cliente',
+      category: CATEGORIES.includes(w.category) ? w.category : 'Outros',
+      desc: w.desc || ''
+    }));
+
+    const parts = partsSource.map((p, i) => ({
+      id: String(p.id ?? ('p_' + Date.now() + '_' + i)),
+      date: p.date || new Date().toISOString().split('T')[0],
+      client: p.client || 'Geral',
+      desc: p.desc || '',
+      done: Boolean(p.done ?? p.ordered ?? false)
+    }));
+
+    return { works, parts };
+  }
+
+  function setSyncBadge(status, text) {
+    const badge = document.getElementById('syncStatus');
+    badge.className = 'sync-badge ' + (status === 'ok' ? 'sync-ok' : status === 'err' ? 'sync-err' : '');
+    badge.textContent = text;
+  }
+
+  async function loadFromFirebase() {
+    try {
+      const res = await fetch(FIREBASE_DB_URL + '?t=' + Date.now());
+      if (!res.ok) throw new Error('Erro HTTP ' + res.status);
+      const data = await res.json();
+
+      if (data) {
+        appData = normalizeImportedData(data);
+        localStorage.setItem('diario_trabalho_cache', JSON.stringify(appData));
+      }
+      setSyncBadge('ok', '☁️ Sincronizado (Android & PC)');
+      refreshUI();
+    } catch (err) {
+      console.error(err);
+      setSyncBadge('err', '⚠️ Sem ligação à nuvem (modo local)');
+    }
+  }
+
+  async function saveToFirebase() {
+    localStorage.setItem('diario_trabalho_cache', JSON.stringify(appData));
+    refreshUI();
+    setSyncBadge('', '⏳ A guardar na nuvem...');
+
+    try {
+      const res = await fetch(FIREBASE_DB_URL, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(appData)
+      });
+      if (!res.ok) throw new Error('Erro ao gravar');
+      setSyncBadge('ok', '☁️ Sincronizado (Android & PC)');
+    } catch (err) {
+      console.error(err);
+      setSyncBadge('err', '⚠️ Erro ao enviar para nuvem');
+    }
+  }
+
+  function refreshUI() {
+    renderStats();
+    renderWorkList();
+    renderPartsList();
+    document.getElementById('countWorkTab').textContent = appData.works.length;
+    const pendingParts = appData.parts.filter(p => !p.done).length;
+    document.getElementById('countPartsTab').textContent = pendingParts;
+  }
+
+  function switchTab(tab) {
+    if (tab === 'work') {
+      document.getElementById('workSection').classList.remove('hidden');
+      document.getElementById('partsSection').classList.add('hidden');
+      document.getElementById('tabWorkBtn').classList.add('active');
+      document.getElementById('tabPartsBtn').classList.remove('active');
+    } else {
+      document.getElementById('workSection').classList.add('hidden');
+      document.getElementById('partsSection').classList.remove('hidden');
+      document.getElementById('tabWorkBtn').classList.remove('active');
+      document.getElementById('tabPartsBtn').classList.add('active');
+    }
+  }
+
+  function setupVoice() {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      document.getElementById('voiceStatus').textContent = "Reconhecimento de voz direto não suportado neste navegador. Usa o microfone do teclado.";
+      return;
+    }
+
+    recognition = new SpeechRecognition();
+    recognition.lang = 'pt-PT';
+    recognition.continuous = true;
+    recognition.interimResults = false;
+
+    recognition.onstart = () => {
+      isRecording = true;
+      const btn = document.getElementById('voiceBtn');
+      btn.classList.add('recording');
+      btn.textContent = '⏹️ Parar Gravação';
+      document.getElementById('voiceStatus').textContent = '🔴 A ouvir... Fala agora.';
+    };
+
+    recognition.onresult = (event) => {
+      let transcript = '';
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        if (event.results[i].isFinal) {
+          transcript += event.results[i][0].transcript + ' ';
+        }
+      }
+      if (transcript) {
+        const box = document.getElementById('workDesc');
+        box.value = (box.value ? box.value.trim() + ' ' : '') + transcript.trim();
+        autoDetectCategory(box.value);
+        checkPartHint();
+      }
+    };
+
+    recognition.onerror = (event) => {
+      document.getElementById('voiceStatus').textContent = 'Aviso microfone: ' + event.error;
+      stopVoiceUI();
+    };
+
+    recognition.onend = () => {
+      stopVoiceUI();
+    };
+  }
+
+  function toggleVoice() {
+    if (!recognition) {
+      alert("Este navegador não suporta transcrição direta. Usa o microfone do teclado.");
+      return;
+    }
+    if (isRecording) {
+      recognition.stop();
+    } else {
+      try {
+        recognition.start();
+      } catch (e) {
+        recognition.stop();
+      }
+    }
+  }
+
+  function stopVoiceUI() {
+    isRecording = false;
+    const btn = document.getElementById('voiceBtn');
+    btn.classList.remove('recording');
+    btn.textContent = '🎤 Falar para Transcrever';
+    document.getElementById('voiceStatus').textContent = '';
+  }
+
+  function autoDetectCategory(text) {
+    const t = text.toLowerCase();
+    const sel = document.getElementById('workCategory');
+    if (t.includes('montar elevador') || t.includes('montagem de elevador')) sel.value = 'Montagem de Elevador';
+    else if (t.includes('elevador')) sel.value = 'Arranjo de Elevador';
+    else if (t.includes('certifica')) sel.value = 'Certificações';
+    else if (t.includes('ar comprimido') || t.includes('tubagem')) sel.value = 'Montagem de Ar Comprimido';
+    else if (t.includes('compressor')) sel.value = 'Arranjo de Compressor';
+    else if (t.includes('queimador') || t.includes('caldeira') || t.includes('gasóleo')) sel.value = 'Arranjo de Queimador';
+  }
+
+  function checkPartHint() {
+    const t = document.getElementById('workDesc').value.toLowerCase();
+    autoDetectCategory(t);
+    const needsPart = t.includes('pedir') || t.includes('encomendar') || t.includes('peça') || t.includes('falta') || t.includes('substituir');
+    const hintBox = document.getElementById('partHintBox');
+    if (needsPart && !document.getElementById('editWorkId').value) {
+      hintBox.classList.remove('hidden');
+    } else {
+      hintBox.classList.add('hidden');
+    }
+  }
+
+  async function saveWork() {
+    const id = document.getElementById('editWorkId').value;
+    const desc = document.getElementById('workDesc').value.trim();
+    const date = document.getElementById('workDate').value;
+    const qty = parseInt(document.getElementById('workQty').value) || 1;
+    const client = document.getElementById('workClient').value.trim() || 'Sem cliente';
+    const category = document.getElementById('workCategory').value;
+
+    if (!desc) {
+      alert('Escreve ou dita uma descrição do trabalho.');
+      return;
+    }
+
+    if (id) {
+      const idx = appData.works.findIndex(w => w.id === id);
+      if (idx > -1) {
+        appData.works[idx] = { id, desc, date, qty, client, category };
+      }
+    } else {
+      const newId = 'w_' + Date.now();
+      appData.works.unshift({ id: newId, desc, date, qty, client, category });
+
+      const hintVisible = !document.getElementById('partHintBox').classList.contains('hidden');
+      const autoAdd = document.getElementById('autoAddPart').checked;
+      if (hintVisible && autoAdd) {
+        appData.parts.unshift({
+          id: 'p_' + Date.now(),
+          desc: desc,
+          client: client,
+          date: date,
+          done: false
+        });
+      }
+    }
+
+    resetWorkForm();
+    await saveToFirebase();
+  }
+
+  function editWork(id) {
+    const item = appData.works.find(w => w.id === id);
+    if (!item) return;
+
+    document.getElementById('editWorkId').value = item.id;
+    document.getElementById('workDesc').value = item.desc;
+    document.getElementById('workDate').value = item.date;
+    document.getElementById('workQty').value = item.qty || 1;
+    document.getElementById('workClient').value = item.client;
+    document.getElementById('workCategory').value = CATEGORIES.includes(item.category) ? item.category : 'Outros';
+
+    document.getElementById('formTitle').textContent = '✏️ Editar Registo';
+    document.getElementById('cancelEditBtn').classList.remove('hidden');
+    document.getElementById('partHintBox').classList.add('hidden');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  async function deleteWork(id) {
+    if (!confirm('Apagar este registo de trabalho?')) return;
+    appData.works = appData.works.filter(w => w.id !== id);
+    await saveToFirebase();
+  }
+
+  function resetWorkForm() {
+    document.getElementById('editWorkId').value = '';
+    document.getElementById('workDesc').value = '';
+    document.getElementById('workQty').value = 1;
+    document.getElementById('workClient').value = '';
+    document.getElementById('formTitle').textContent = '➕ Novo Registo de Trabalho';
+    document.getElementById('cancelEditBtn').classList.add('hidden');
+    document.getElementById('partHintBox').classList.add('hidden');
+  }
+
+  async function addPartManual() {
+    const desc = document.getElementById('partDesc').value.trim();
+    const client = document.getElementById('partClient').value.trim() || 'Geral';
+    const date = document.getElementById('partDate').value;
+
+    if (!desc) {
+      alert('Indica qual a peça a pedir.');
+      return;
+    }
+
+    appData.parts.unshift({
+      id: 'p_' + Date.now(),
+      desc,
+      client,
+      date,
+      done: false
+    });
+
+    document.getElementById('partDesc').value = '';
+    document.getElementById('partClient').value = '';
+    await saveToFirebase();
+  }
+
+  async function togglePartDone(id) {
+    const item = appData.parts.find(p => p.id === id);
+    if (item) {
+      item.done = !item.done;
+      await saveToFirebase();
+    }
+  }
+
+  async function deletePart(id) {
+    if (!confirm('Remover esta peça da lista?')) return;
+    appData.parts = appData.parts.filter(p => p.id !== id);
+    await saveToFirebase();
+  }
+
+  function renderStats() {
+    const totals = {};
+    CATEGORIES.forEach(c => totals[c] = 0);
+
+    appData.works.forEach(w => {
+      const c = totals.hasOwnProperty(w.category) ? w.category : 'Outros';
+      totals[c] += (parseInt(w.qty) || 1);
+    });
+
+    const grid = document.getElementById('statsGrid');
+    grid.innerHTML = CATEGORIES.map(c => `
+      <div class="stat-box">
+        <div class="stat-num">${totals[c]}</div>
+        <div class="stat-label">${c}</div>
+      </div>
+    `).join('');
+  }
+
+  function clearFilters() {
+    document.getElementById('filterText').value = '';
+    document.getElementById('filterCategory').value = '';
+    document.getElementById('filterDateFrom').value = '';
+    document.getElementById('filterDateTo').value = '';
+    renderWorkList();
+  }
+
+  function renderWorkList() {
+    const q = document.getElementById('filterText').value.toLowerCase();
+    const cat = document.getElementById('filterCategory').value;
+    const dFrom = document.getElementById('filterDateFrom').value;
+    const dTo = document.getElementById('filterDateTo').value;
+
+    const filtered = appData.works.filter(w => {
+      if (cat && w.category !== cat) return false;
+      if (dFrom && w.date < dFrom) return false;
+      if (dTo && w.date > dTo) return false;
+      if (q && !(w.desc.toLowerCase().includes(q) || w.client.toLowerCase().includes(q))) return false;
+      return true;
+    });
+
+    const container = document.getElementById('workList');
+    if (filtered.length === 0) {
+      container.innerHTML = '<p style="color:var(--muted); text-align:center;">Nenhum registo encontrado.</p>';
+      return;
+    }
+
+    container.innerHTML = filtered.map(w => `
+      <div class="entry-item">
+        <div class="entry-header">
+          <span class="badge">${w.category} (${w.qty || 1}x)</span>
+          <span style="font-size:0.8rem; color:var(--muted);">${w.date}</span>
+        </div>
+        <div class="entry-meta"><strong>Cliente:</strong> ${escapeHtml(w.client)}</div>
+        <div class="entry-desc">${escapeHtml(w.desc)}</div>
+        <div class="entry-actions">
+          <button class="btn btn-outline btn-sm" onclick="editWork('${w.id}')">✏️ Editar</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteWork('${w.id}')">🗑️ Apagar</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function renderPartsList() {
+    const container = document.getElementById('partsList');
+    if (appData.parts.length === 0) {
+      container.innerHTML = '<p style="color:var(--muted); text-align:center;">Nenhuma peça na lista.</p>';
+      return;
+    }
+
+    container.innerHTML = appData.parts.map(p => `
+      <div class="entry-item part-item ${p.done ? 'part-done' : ''}">
+        <div class="entry-header">
+          <span class="badge ${p.done ? 'badge-done' : 'badge-part'}">${p.done ? '✅ Pedida / Recebida' : '⏳ Por Pedir'}</span>
+          <span style="font-size:0.8rem; color:var(--muted);">${p.date}</span>
+        </div>
+        <div class="entry-meta"><strong>Cliente:</strong> ${escapeHtml(p.client)}</div>
+        <div class="entry-desc">${escapeHtml(p.desc)}</div>
+        <div class="entry-actions">
+          <button class="btn btn-outline btn-sm" onclick="togglePartDone('${p.id}')">${p.done ? '↩️ Reabrir' : '✅ Marcar Pedida'}</button>
+          <button class="btn btn-danger btn-sm" onclick="deletePart('${p.id}')">🗑️ Apagar</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function exportData() {
+    const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'diario_trabalho_backup_' + new Date().toISOString().split('T')[0] + '.json';
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  async function importData(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async (e) => {
+      try {
+        const imported = JSON.parse(e.target.result);
+        appData = normalizeImportedData(imported);
+        await saveToFirebase();
+        alert(`Importados ${appData.works.length} trabalhos e ${appData.parts.length} peças com sucesso!`);
+      } catch (err) {
+        alert('Ficheiro JSON inválido.');
+      }
+      event.target.value = '';
+    };
+    reader.readAsText(file);
+  }
+
+  function escapeHtml(str) {
+    if (!str) return '';
+    return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+  }
+</script>
+
+</body>
+</html>
