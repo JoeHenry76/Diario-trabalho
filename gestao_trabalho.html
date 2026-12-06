@@ -56,7 +56,7 @@
       border: 1px solid #e2e8f0;
     }
 
-    h2 { margin: 0 0 12px 0; font-size: 1.05rem; color: var(--primary); display: flex; align-items: center; justify-content: space-between; }
+    h2 { margin: 0 0 12px 0; font-size: 1.05rem; color: var(--primary); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 
     .tabs {
       display: flex;
@@ -135,21 +135,101 @@
       font-size: 0.9rem;
     }
 
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-      gap: 8px;
-      margin-bottom: 12px;
+    /* Pastas + Linha Resumo */
+    .folders-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
-    .stat-box {
+    .folder-card {
       background: #f8fafc;
       border: 1px solid #e2e8f0;
-      border-radius: 8px;
-      padding: 8px;
-      text-align: center;
+      border-radius: 10px;
+      padding: 12px;
+      transition: 0.15s;
     }
-    .stat-num { font-size: 1.2rem; font-weight: 800; color: var(--primary); }
-    .stat-label { font-size: 0.75rem; color: var(--muted); }
+    .folder-card.active-folder {
+      background: #eff6ff;
+      border-color: var(--primary-light);
+    }
+    .folder-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+    }
+    .folder-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .folder-count {
+      background: var(--primary);
+      color: #fff;
+      font-weight: 800;
+      font-size: 1.05rem;
+      min-width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 8px;
+    }
+    .folder-name {
+      font-weight: 700;
+      font-size: 0.98rem;
+      color: var(--text);
+    }
+    .folder-quick-line {
+      margin-top: 8px;
+      padding: 7px 10px;
+      background: #ffffff;
+      border: 1px dashed #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: pointer;
+    }
+    .folder-quick-line strong {
+      color: var(--text);
+    }
+    .folder-quick-line:hover {
+      border-style: solid;
+      border-color: var(--primary-light);
+      background: #f0f9ff;
+    }
+    .folder-actions-bar {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid #dbeafe;
+    }
+    .folder-actions-bar .btn {
+      flex: 1;
+      padding: 9px 10px;
+      font-size: 0.86rem;
+    }
+
+    .active-filter-banner {
+      background: #eff6ff;
+      border: 1px solid #93c5fd;
+      color: var(--primary);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
 
     .entry-item {
       border: 1px solid #e2e8f0;
@@ -158,8 +238,13 @@
       padding: 12px;
       margin-bottom: 10px;
       background: #fff;
+      cursor: pointer;
+      transition: 0.15s;
     }
-    .entry-item.part-item { border-left-color: var(--warning); }
+    .entry-item:hover {
+      background: #f8fafc;
+    }
+    .entry-item.part-item { border-left-color: var(--warning); cursor: default; }
     .entry-item.part-done { border-left-color: var(--success); opacity: 0.75; }
 
     .entry-header {
@@ -182,8 +267,64 @@
     .badge-done { background: #dcfce7; color: #166534; }
 
     .entry-meta { font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; }
-    .entry-desc { font-size: 0.95rem; white-space: pre-wrap; margin-bottom: 8px; line-height: 1.4; }
+    .entry-desc {
+      font-size: 0.95rem;
+      white-space: pre-wrap;
+      margin-bottom: 8px;
+      line-height: 1.4;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .entry-item.part-item .entry-desc {
+      display: block;
+      -webkit-line-clamp: unset;
+      overflow: visible;
+    }
     .entry-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    /* Modal ao Pormenor */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 200;
+    }
+    .modal-card {
+      background: #fff;
+      border-radius: 14px;
+      max-width: 540px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 18px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.25);
+    }
+    .detail-row {
+      margin-bottom: 10px;
+      font-size: 0.92rem;
+    }
+    .detail-label {
+      font-weight: 700;
+      color: var(--muted);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      display: block;
+      margin-bottom: 2px;
+    }
+    .detail-text {
+      white-space: pre-wrap;
+      line-height: 1.5;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      padding: 10px;
+      border-radius: 8px;
+    }
 
     .hidden { display: none !important; }
     .backup-row { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -207,7 +348,7 @@
 
   <!-- SECÇÃO 1: TRABALHOS -->
   <div id="workSection">
-    <div class="card">
+    <div class="card" id="workFormCard">
       <h2>
         <span id="formTitle">➕ Novo Registo de Trabalho</span>
         <button id="cancelEditBtn" class="btn btn-outline btn-sm hidden" onclick="resetWorkForm()">Cancelar</button>
@@ -263,10 +404,10 @@
       <button type="button" class="btn btn-primary" onclick="saveWork()">💾 Guardar Registo</button>
     </div>
 
-    <!-- Resumo por Categoria -->
+    <!-- Pastas com Linha Resumo + Opção B -->
     <div class="card">
-      <h2>📊 Resumo de Equipamentos / Serviços</h2>
-      <div class="stats-grid" id="statsGrid"></div>
+      <h2>📁 Pastas de Trabalho (Clica para opções ou linha resumo)</h2>
+      <div class="folders-list" id="foldersList"></div>
     </div>
 
     <!-- Filtros -->
@@ -279,7 +420,7 @@
         </div>
         <div>
           <label for="filterCategory">Subpasta</label>
-          <select id="filterCategory" onchange="renderWorkList()">
+          <select id="filterCategory" onchange="onCategorySelectChange()">
             <option value="">Todas</option>
             <option value="Montagem de Elevador">Montagem de Elevador</option>
             <option value="Arranjo de Elevador">Arranjo de Elevador</option>
@@ -305,8 +446,14 @@
     </div>
 
     <!-- Lista de Trabalhos -->
-    <div class="card">
-      <h2>📁 Registos Guardados</h2>
+    <div class="card" id="workListCard">
+      <h2>
+        <span id="workListTitle">📋 Registos Guardados</span>
+      </h2>
+      <div id="activeFilterBanner" class="active-filter-banner hidden">
+        <span id="activeFilterText"></span>
+        <button type="button" class="btn btn-outline btn-sm" onclick="clearFilters()">Ver Todos</button>
+      </div>
       <div id="workList"></div>
     </div>
   </div>
@@ -349,6 +496,17 @@
 
 </div>
 
+<!-- Janela ao Pormenor -->
+<div id="detailModal" class="modal-backdrop hidden" onclick="closeDetailModal(event)">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <h2 style="margin-bottom:14px;">
+      <span>🔎 Detalhe do Registo</span>
+      <button type="button" class="btn btn-outline btn-sm" onclick="hideDetailModal()">✕ Fechar</button>
+    </h2>
+    <div id="detailContent"></div>
+  </div>
+</div>
+
 <script>
   const FIREBASE_DB_URL = "https://diario-trabalho-default-rtdb.europe-west1.firebasedatabase.app/dados.json";
 
@@ -367,6 +525,7 @@
     parts: []
   };
 
+  let expandedFolder = null;
   let recognition = null;
   let isRecording = false;
 
@@ -464,7 +623,7 @@
   }
 
   function refreshUI() {
-    renderStats();
+    renderFolders();
     renderWorkList();
     renderPartsList();
     document.getElementById('countWorkTab').textContent = appData.works.length;
@@ -618,6 +777,7 @@
   }
 
   function editWork(id) {
+    hideDetailModal();
     const item = appData.works.find(w => w.id === id);
     if (!item) return;
 
@@ -631,11 +791,12 @@
     document.getElementById('formTitle').textContent = '✏️ Editar Registo';
     document.getElementById('cancelEditBtn').classList.remove('hidden');
     document.getElementById('partHintBox').classList.add('hidden');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    document.getElementById('workFormCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   async function deleteWork(id) {
     if (!confirm('Apagar este registo de trabalho?')) return;
+    hideDetailModal();
     appData.works = appData.works.filter(w => w.id !== id);
     await saveToFirebase();
   }
@@ -648,6 +809,109 @@
     document.getElementById('formTitle').textContent = '➕ Novo Registo de Trabalho';
     document.getElementById('cancelEditBtn').classList.add('hidden');
     document.getElementById('partHintBox').classList.add('hidden');
+  }
+
+  // Opção B + Linha Resumo
+  function toggleFolderMenu(cat) {
+    expandedFolder = (expandedFolder === cat) ? null : cat;
+    renderFolders();
+  }
+
+  function startNewWorkInFolder(event, cat) {
+    event.stopPropagation();
+    resetWorkForm();
+    document.getElementById('workCategory').value = cat;
+    document.getElementById('formTitle').textContent = '➕ Novo em: ' + cat;
+    document.getElementById('workFormCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setTimeout(() => document.getElementById('workDesc').focus(), 250);
+  }
+
+  function filterWorksByFolder(event, cat) {
+    event.stopPropagation();
+    document.getElementById('filterCategory').value = cat;
+    renderWorkList();
+    document.getElementById('workListCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function openWorkDetail(event, id) {
+    if (event) event.stopPropagation();
+    const item = appData.works.find(w => w.id === id);
+    if (!item) return;
+
+    document.getElementById('detailContent').innerHTML = `
+      <div class="detail-row">
+        <span class="detail-label">Pasta / Categoria</span>
+        <span class="badge">${escapeHtml(item.category)} (${item.qty || 1}x)</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Data</span>
+        <div>${escapeHtml(item.date)}</div>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Cliente / Local</span>
+        <div>${escapeHtml(item.client)}</div>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Descrição Completa</span>
+        <div class="detail-text">${escapeHtml(item.desc)}</div>
+      </div>
+      <div class="entry-actions" style="margin-top:14px;">
+        <button type="button" class="btn btn-primary btn-sm" onclick="editWork('${item.id}')">✏️ Editar</button>
+        <button type="button" class="btn btn-danger btn-sm" onclick="deleteWork('${item.id}')">🗑️ Apagar</button>
+      </div>
+    `;
+    document.getElementById('detailModal').classList.remove('hidden');
+  }
+
+  function hideDetailModal() {
+    document.getElementById('detailModal').classList.add('hidden');
+  }
+
+  function closeDetailModal(event) {
+    if (event.target.id === 'detailModal') {
+      hideDetailModal();
+    }
+  }
+
+  function renderFolders() {
+    const container = document.getElementById('foldersList');
+
+    container.innerHTML = CATEGORIES.map(cat => {
+      const catWorks = appData.works.filter(w => {
+        const mapped = CATEGORIES.includes(w.category) ? w.category : 'Outros';
+        return mapped === cat;
+      });
+      const totalQty = catWorks.reduce((acc, w) => acc + (parseInt(w.qty) || 1), 0);
+      const latest = catWorks[0];
+      const isExpanded = expandedFolder === cat;
+
+      const summaryLineHtml = latest
+        ? `<div class="folder-quick-line" onclick="openWorkDetail(event, '${latest.id}')" title="Clica para ver ao pormenor">
+             <strong>${escapeHtml(latest.date)}</strong> · <strong>${escapeHtml(latest.client)}</strong>: ${escapeHtml(latest.desc.replace(/\n/g, ' '))}
+           </div>`
+        : `<div class="folder-quick-line" style="cursor:default;">Sem registos nesta pasta</div>`;
+
+      const actionsBarHtml = isExpanded
+        ? `<div class="folder-actions-bar">
+             <button type="button" class="btn btn-primary" onclick="startNewWorkInFolder(event, '${cat}')">✏️ Novo registo nesta pasta</button>
+             <button type="button" class="btn btn-outline" onclick="filterWorksByFolder(event, '${cat}')">📁 Ver registos (${catWorks.length})</button>
+           </div>`
+        : '';
+
+      return `
+        <div class="folder-card ${isExpanded ? 'active-folder' : ''}">
+          <div class="folder-top" onclick="toggleFolderMenu('${cat}')">
+            <div class="folder-title-wrap">
+              <span class="folder-count">${totalQty}</span>
+              <span class="folder-name">${escapeHtml(cat)}</span>
+            </div>
+            <span style="font-size:0.82rem; color:var(--muted);">${isExpanded ? '▲' : '▼'}</span>
+          </div>
+          ${summaryLineHtml}
+          ${actionsBarHtml}
+        </div>
+      `;
+    }).join('');
   }
 
   async function addPartManual() {
@@ -687,22 +951,8 @@
     await saveToFirebase();
   }
 
-  function renderStats() {
-    const totals = {};
-    CATEGORIES.forEach(c => totals[c] = 0);
-
-    appData.works.forEach(w => {
-      const c = totals.hasOwnProperty(w.category) ? w.category : 'Outros';
-      totals[c] += (parseInt(w.qty) || 1);
-    });
-
-    const grid = document.getElementById('statsGrid');
-    grid.innerHTML = CATEGORIES.map(c => `
-      <div class="stat-box">
-        <div class="stat-num">${totals[c]}</div>
-        <div class="stat-label">${c}</div>
-      </div>
-    `).join('');
+  function onCategorySelectChange() {
+    renderWorkList();
   }
 
   function clearFilters() {
@@ -719,6 +969,19 @@
     const dFrom = document.getElementById('filterDateFrom').value;
     const dTo = document.getElementById('filterDateTo').value;
 
+    const banner = document.getElementById('activeFilterBanner');
+    const bannerText = document.getElementById('activeFilterText');
+    const listTitle = document.getElementById('workListTitle');
+
+    if (cat) {
+      banner.classList.remove('hidden');
+      bannerText.textContent = '📁 Pasta / Categoria: ' + cat;
+      listTitle.textContent = '📁 ' + cat;
+    } else {
+      banner.classList.add('hidden');
+      listTitle.textContent = '📋 Registos Guardados';
+    }
+
     const filtered = appData.works.filter(w => {
       if (cat && w.category !== cat) return false;
       if (dFrom && w.date < dFrom) return false;
@@ -734,14 +997,15 @@
     }
 
     container.innerHTML = filtered.map(w => `
-      <div class="entry-item">
+      <div class="entry-item" onclick="openWorkDetail(event, '${w.id}')">
         <div class="entry-header">
           <span class="badge">${w.category} (${w.qty || 1}x)</span>
           <span style="font-size:0.8rem; color:var(--muted);">${w.date}</span>
         </div>
         <div class="entry-meta"><strong>Cliente:</strong> ${escapeHtml(w.client)}</div>
         <div class="entry-desc">${escapeHtml(w.desc)}</div>
-        <div class="entry-actions">
+        <div class="entry-actions" onclick="event.stopPropagation()">
+          <button class="btn btn-outline btn-sm" onclick="openWorkDetail(event, '${w.id}')">🔎 Ver pormenor</button>
           <button class="btn btn-outline btn-sm" onclick="editWork('${w.id}')">✏️ Editar</button>
           <button class="btn btn-danger btn-sm" onclick="deleteWork('${w.id}')">🗑️ Apagar</button>
         </div>
